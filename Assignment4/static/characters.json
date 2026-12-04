@@ -1,0 +1,132 @@
+{
+    "female1": {
+        "type": "The Scholar",
+        "gpa": 3.5,
+        "money": 150,
+        "energy": 80,
+        "happiness": 65,
+        "ability": "Study earns +0.12 GPA and +20 course progress.",
+        "description": "A dedicated student who feels most confident with a clear study plan.",
+        "background": "You enjoy Accounting and keep carefully organized notes. Finals are a chance to prove how much you have learned, but studying for too long can leave little time for friends or paid shifts.",
+        "personality": "Patient, organized, and sometimes a perfectionist.",
+        "strength": "High starting GPA and stronger study gains.",
+        "weakness": "Less starting cash and happiness than several other characters.",
+        "tip": "Use your study bonus to make room for work, rest, and social time.",
+        "activity_overrides": {
+            "study": {
+                "gpa": 0.12
+            }
+        },
+        "image": "images/characters/female1.png",
+        "daily_expense": 30,
+        "negative_event_multiplier": 1.0,
+        "study_progress": 20
+    },
+    "female2": {
+        "type": "The Social Butterfly",
+        "gpa": 2.8,
+        "money": 180,
+        "energy": 90,
+        "happiness": 100,
+        "ability": "Extra happiness from socializing.",
+        "description": "A friendly student who recharges by spending time with other people.",
+        "background": "You know classmates across campus and enjoy being part of a group. Your positive attitude makes a difficult week feel manageable, but your study routine still needs attention.",
+        "personality": "Outgoing, optimistic, and easily distracted by social plans.",
+        "strength": "Maximum starting happiness and a larger happiness boost from socializing.",
+        "weakness": "A lower starting GPA means you need a consistent study routine.",
+        "tip": "Study every day, then use socializing when your happiness needs a boost.",
+        "activity_overrides": {
+            "socialize": {
+                "happiness": 35
+            }
+        },
+        "image": "images/characters/female2.png",
+        "daily_expense": 30,
+        "negative_event_multiplier": 1.0,
+        "study_progress": 15
+    },
+    "female3": {
+        "type": "The Hard Worker",
+        "gpa": 3.0,
+        "money": 300,
+        "energy": 75,
+        "happiness": 65,
+        "ability": "Earn $55 in unpaid wages per shift, paid on payday.",
+        "description": "An independent student balancing classes with a demanding part-time job.",
+        "background": "You are used to covering busy shifts and watching your budget. Higher earnings give you breathing room, but work and final exams compete for the same limited energy.",
+        "personality": "Dependable, practical, and determined.",
+        "strength": "The highest starting cash and higher earnings from each work activity.",
+        "weakness": "Lower starting energy and happiness make recovery important.",
+        "tip": "Let your higher earnings reduce how often you need to work. Spend the saved time recovering.",
+        "activity_overrides": {
+            "work": {
+                "unpaid_wages": 55
+            }
+        },
+        "image": "images/characters/female3.png",
+        "daily_expense": 30,
+        "negative_event_multiplier": 1.0,
+        "study_progress": 15
+    },
+    "male1": {
+        "type": "The Athlete",
+        "gpa": 2.7,
+        "money": 150,
+        "energy": 100,
+        "happiness": 85,
+        "ability": "Recover more energy from resting.",
+        "description": "An energetic student who understands the value of rest and a routine.",
+        "background": "You normally balance exercise with a full class schedule. You recover quickly when you take a break, but you will need to bring the same discipline to your academic work.",
+        "personality": "Active, competitive, and persistent.",
+        "strength": "Maximum starting energy and stronger recovery from resting.",
+        "weakness": "The lowest starting GPA and limited starting money.",
+        "tip": "Plan regular study sessions and use your stronger rest activity to recover efficiently.",
+        "activity_overrides": {
+            "rest": {
+                "energy": 45
+            }
+        },
+        "image": "images/characters/male1.png",
+        "daily_expense": 30,
+        "negative_event_multiplier": 1.0,
+        "study_progress": 15
+    },
+    "male2": {
+        "type": "The Lucky Student",
+        "gpa": 3.0,
+        "money": 200,
+        "energy": 80,
+        "happiness": 80,
+        "ability": "Reduce negative random event effects by 30%.",
+        "description": "An adaptable student who tends to land on their feet when plans change.",
+        "background": "Unexpected bills and difficult days still happen, but their effects are smaller for you. Your resources are fairly balanced, so your daily decisions will shape the outcome.",
+        "personality": "Calm, flexible, and hopeful.",
+        "strength": "Negative random event effects are reduced by 30%.",
+        "weakness": "Regular study, work, rest, and social activities receive no special bonus.",
+        "tip": "Your luck helps with random events, but daily expenses and regular penalties still apply in full.",
+        "activity_overrides": {},
+        "image": "images/characters/male2.png",
+        "daily_expense": 30,
+        "negative_event_multiplier": 0.7,
+        "study_progress": 15
+    },
+    "male3": {
+        "type": "The All-Rounder",
+        "gpa": 3.1,
+        "money": 200,
+        "energy": 90,
+        "happiness": 80,
+        "ability": "Save $10 on daily living expenses.",
+        "description": "A practical student who makes limited resources last longer.",
+        "background": "You prepare simple meals, plan ahead, and keep everyday costs low. You start with a balanced set of resources, but you still need to make steady progress in every part of student life.",
+        "personality": "Thoughtful, consistent, and resourceful.",
+        "strength": "Balanced starting stats and $10 less in daily living expenses.",
+        "weakness": "No extra gains from the four regular activities.",
+        "tip": "Use your daily savings to leave more time for studying and maintaining your well-being.",
+        "activity_overrides": {},
+        "image": "images/characters/male3.png",
+        "daily_expense": 20,
+        "negative_event_multiplier": 1.0,
+        "study_progress": 15
+    }
+}

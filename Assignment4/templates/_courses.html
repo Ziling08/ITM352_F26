@@ -1,0 +1,19 @@
+{% for course_id, course in game.courses.items() %}
+    <div class="course-row course-{{ course.color }}">
+        <div class="course-title"><span class="course-code">{{ course.code }}</span><strong>{{ course.name }}</strong><span>{{ course.progress }}%</span></div>
+        <div class="course-track"
+             role="progressbar"
+             aria-label="{{ course.name }} progress"
+             aria-valuenow="{{ course.progress }}"
+             aria-valuemin="0"
+             aria-valuemax="100">
+            <span style="width: {{ course.progress }}%"></span>
+        </div>
+        {% if course.assignment_status == "pending" %}
+            <p class="course-deadline{% if course.due_day == game.day %} due-today{% endif %}">{{ 'Due today' if course.due_day == game.day else 'Due day ' ~ course.due_day }} · {{ course.target }}% needed</p>
+        {% elif course.assignment_status == "completed" %}<p class="course-deadline status-good">✓ Assignment completed</p>
+        {% elif course.assignment_status == "missed" %}<p class="course-deadline status-warn">Assignment missed</p>
+{% else %}<p class="course-deadline">Earlier deadline not tracked</p>{% endif %}
+{% if game.finished %}<p class="course-deadline">Final: {{ 'Prepared' if course.exam_status == 'ready' else 'Needed more review' if course.exam_status == 'needs_review' else 'Not tracked' }}</p>{% endif %}
+    </div>
+{% endfor %}

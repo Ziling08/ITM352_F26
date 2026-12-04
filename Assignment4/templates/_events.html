@@ -1,0 +1,9 @@
+{% for event in game.events %}
+    <article class="event-item">
+        <h3>{{ event.name }}</h3>
+        <p>{{ event.message }}</p>
+        <div class="event-effects">
+            {% for stat, change in event.changes.items() %}<span class="effect-chip {{ 'effect-positive' if change > 0 else 'effect-negative' if change < 0 else '' }}">{{ 'GPA' if stat == 'gpa' else stat|capitalize }} {{ '+' if change > 0 else '-' if change < 0 else '' }}{% if stat == "money" %}${{ change|abs|int }}{% elif stat == "gpa" %}{{ '%.2f'|format(change|abs) }}{% else %}{{ change|abs|int }}{% endif %}</span>{% endfor %}
+        </div>
+    </article>
+{% endfor %}

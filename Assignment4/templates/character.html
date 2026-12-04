@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Choose your character · Final Week Survival{% endblock %}
+{% block content %}
+    <div class="page-heading">
+        <div>
+            <h1>Choose your character</h1>
+            <p>Hi, {{ player_name }}. Select a character to view their profile.</p>
+        </div>
+        <a class="back-link" href="{{ url_for('home') }}">← My games</a>
+    </div>
+    <div class="character-layout">
+        <!-- Each card submits an avatar ID. Flask renders the selected profile. -->
+        <form action="{{ url_for('start', _anchor='character-details') }}"
+              method="post"
+              class="character-grid">
+            <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+            <input type="hidden" name="player_name" value="{{ player_name }}">
+            {% for avatar, character in characters.items() %}
+                <button class="character-card"
+                        type="submit"
+                        name="avatar"
+                        value="{{ avatar }}"
+                        aria-pressed="{{ 'true' if avatar == selected_avatar else 'false' }}">
+                    <span class="selected-tick" aria-hidden="true">✓</span>
+                    <span class="character-card-art">
+                        <img src="{{ url_for('static', filename=character.image) }}" alt="">
+                    </span>
+                    <strong>{{ character.type }}</strong>
+                    <span class="character-card-note">{{ character.ability }}</span>
+                    <span class="character-view">View profile →</span>
+                </button>
+            {% endfor %}
+        </form>
+        <aside class="panel character-detail" id="character-details" tabindex="-1">
+            <div class="character-detail-top">
+                <div class="character-portrait">
+                    <img id="character-preview"
+                         src="{{ url_for('static', filename=profile.image) }}"
+                         alt="{{ profile.type }}">
+                </div>
+                <div>
+                    <span class="section-label">Your character</span>
+                    <h2 id="character-type">{{ profile.type }}</h2>
+                </div>
+            </div>
+            <p class="muted">{{ profile.description }}</p>
+            <div class="starting-stats">
+                {% for stat, label in [('gpa', 'GPA'), ('money', 'Cash'), ('energy', 'Energy'), ('happiness', 'Happiness')] %}
+                    <div>
+                        <span>{{ label }}</span>
+                        <strong>
+                            {% if stat == 'gpa' %}
+                                {{ '%.2f'|format(profile[stat]) }}
+                            {% elif stat == 'money' %}
+                                ${{ profile[stat] }}
+                            {% else %}
+                                {{ profile[stat] }}
+                            {% endif %}
+                        </strong>
+                        <div class="mini-track">
+                            <span class="bar-{{ stat }}" style="width: {{ stat_widths[stat] }}%"></span>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="ability-note">
+                <span class="ability-star" aria-hidden="true">✦</span>
+                <div>
+                    <strong>Special ability</strong>
+                    <p>{{ profile.ability }}</p>
+                </div>
+            </div>
+            <!-- HTML details can open and close without JavaScript. -->
+            <details class="profile-details">
+                <summary>Get to know this character</summary>
+                <h3>Background</h3>
+                <p>{{ profile.background }}</p>
+                <h3>Personality</h3>
+                <p>{{ profile.personality }}</p>
+                <h3>Strengths</h3>
+                <p>{{ profile.strength }}</p>
+                <h3>Watch out for</h3>
+                <p>{{ profile.weakness }}</p>
+                <h3>Playing tip</h3>
+                <p>{{ profile.tip }}</p>
+            </details>
+            <!-- Starting the game is separate from viewing a character profile. -->
+            <form action="{{ url_for('create_character') }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+                <input type="hidden" name="new_game_token" value="{{ session.new_game_token }}">
+                <input type="hidden" name="player_name" value="{{ player_name }}">
+                <input type="hidden" name="avatar" value="{{ selected_avatar }}">
+                {% if replacing %}
+                    <label class="replace-check">
+                        <input type="checkbox" name="replace_confirm" value="yes" required>
+                        <span>Replace my unfinished game. Keep my completed history.</span>
+                    </label>
+                {% endif %}
+                <button class="button button-primary button-full" type="submit">
+                    Start my game <span aria-hidden="true">→</span>
+                </button>
+            </form>
+        </aside>
+    </div>
+{% endblock %}

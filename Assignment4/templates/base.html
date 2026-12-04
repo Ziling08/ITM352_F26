@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="theme-color" content="#f6f3ec">
+        <title>{% block title %}Final Week Survival{% endblock %}</title>
+        <link rel="icon" href="data:,">
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/style.css', v='4') }}">
+    </head>
+    <body class="{% block body_class %}{% endblock %}">
+        <a class="skip-link" href="#main-content">Skip to content</a>
+        {% if session.get("username") %}
+            <header class="topbar">
+                <nav class="account-nav" aria-label="Main navigation">
+                    <a href="{{ url_for('home') }}"
+                       {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>My games</a>
+                    <a href="{{ url_for('planner') }}"
+                       {% if request.endpoint == 'planner' %}aria-current="page"{% endif %}>Daily planner</a>
+                    <span class="account-name"><span class="account-initial" aria-hidden="true">{{ session.username[0]|upper }}</span>{{ session.username }}</span>
+                    <form action="{{ url_for('logout') }}" method="post">
+                        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+                        <button class="text-button" type="submit">Log out</button>
+                    </form>
+                </nav>
+            </header>
+        {% endif %}
+        <main id="main-content" class="page-shell">
+            <!-- Flash messages are feedback for the most recent form submission. -->
+            {% for category, message in get_flashed_messages(with_categories=true) %}
+                <div class="notice notice-{{ category }}" role="status">
+                    <span>{{ message }}</span>
+                </div>
+            {% endfor %}
+            {% block content %}{% endblock %}
+        </main>
+    </body>
+</html>

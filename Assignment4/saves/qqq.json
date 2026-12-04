@@ -1,0 +1,100 @@
+{
+    "schema_version": 1,
+    "game": {
+        "schema_version": 2,
+        "game_id": "dbfe93cfe36b463c885b3ffdac7d456f",
+        "revision": 2,
+        "daily_records": [],
+        "unpaid_wages": 55,
+        "paid_days": [],
+        "study_gain": 15,
+        "courses": {
+            "accounting": {
+                "name": "Accounting",
+                "code": "ACC",
+                "color": "sage",
+                "assignment": "Financial statements",
+                "due_day": 6,
+                "target": 45,
+                "exam_day": 14,
+                "exam_target": 75,
+                "progress": 15,
+                "assignment_status": "pending",
+                "exam_status": "pending"
+            },
+            "itm": {
+                "name": "ITM",
+                "code": "ITM",
+                "color": "rose",
+                "assignment": "Application prototype",
+                "due_day": 9,
+                "target": 60,
+                "exam_day": 14,
+                "exam_target": 75,
+                "progress": 0,
+                "assignment_status": "pending",
+                "exam_status": "pending"
+            },
+            "statistics": {
+                "name": "Statistics",
+                "code": "STAT",
+                "color": "gold",
+                "assignment": "Regression report",
+                "due_day": 12,
+                "target": 75,
+                "exam_day": 14,
+                "exam_target": 75,
+                "progress": 0,
+                "assignment_status": "pending",
+                "exam_status": "pending"
+            }
+        },
+        "last_summary": [],
+        "starting_stats": {
+            "gpa": 3.0,
+            "money": 300,
+            "energy": 75,
+            "happiness": 65
+        },
+        "negative_event_multiplier": 1.0,
+        "character": {
+            "name": "qqq",
+            "avatar": "female3"
+        },
+        "character_type": "The Hard Worker",
+        "ability": "Earn $55 in unpaid wages per shift, paid on payday.",
+        "day": 1,
+        "hours": 4,
+        "gpa": 3.08,
+        "money": 300,
+        "energy": 35,
+        "happiness": 55,
+        "study_hours": 2,
+        "daily_expense": 30,
+        "activities": {
+            "study": {
+                "gpa": 0.08,
+                "energy": -20,
+                "happiness": -5
+            },
+            "work": {
+                "unpaid_wages": 55,
+                "energy": -20,
+                "happiness": -5
+            },
+            "rest": {
+                "energy": 30,
+                "happiness": 5
+            },
+            "socialize": {
+                "happiness": 25,
+                "money": -20,
+                "energy": -5
+            }
+        },
+        "events": [],
+        "finished": false
+    },
+    "history": [],
+    "updated_at": "2026-12-04T10:40:54+00:00"
+}

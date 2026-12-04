@@ -1,0 +1,32 @@
+{
+    "accounting": {
+        "name": "Accounting",
+        "code": "ACC",
+        "color": "sage",
+        "assignment": "Financial statements",
+        "due_day": 6,
+        "target": 45,
+        "exam_day": 14,
+        "exam_target": 75
+    },
+    "itm": {
+        "name": "ITM",
+        "code": "ITM",
+        "color": "rose",
+        "assignment": "Application prototype",
+        "due_day": 9,
+        "target": 60,
+        "exam_day": 14,
+        "exam_target": 75
+    },
+    "statistics": {
+        "name": "Statistics",
+        "code": "STAT",
+        "color": "gold",
+        "assignment": "Regression report",
+        "due_day": 12,
+        "target": 75,
+        "exam_day": 14,
+        "exam_target": 75
+    }
+}

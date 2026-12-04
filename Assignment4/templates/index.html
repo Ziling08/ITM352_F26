@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block body_class %}{{ 'welcome-page' if record is none else 'dashboard-page' }}{% endblock %}
+{% block content %}
+    {% if record is none %}
+        <section class="welcome-layout">
+            <div class="welcome-copy">
+                <h1>
+                    Final Week
+                    <br>
+                    <span>Survival.</span>
+                </h1>
+                <p class="welcome-description">
+                    14 days. Limited time. Everyday decisions.
+                    <br>
+                    Balance studying, work, energy, and happiness.
+                </p>
+                <div class="welcome-actions">
+                    <a class="button button-primary"
+                       href="{{ url_for('login') }}">Log in <span aria-hidden="true">→</span></a>
+                    <a class="button button-secondary" href="{{ url_for('register') }}">Create account</a>
+                </div>
+            </div>
+            <div class="welcome-art"
+                 aria-label="Pixel art campus and the six playable students">
+                <img class="welcome-campus"
+                     src="{{ url_for('static', filename='images/backgrounds/campus.png') }}"
+                     alt="A sunny campus with cherry blossom trees">
+                <div class="welcome-students" aria-hidden="true">
+                    {% for profile in characters.values() %}
+                        <img src="{{ url_for('static', filename=profile.image) }}" alt="">
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    {% else %}
+        <div class="page-heading">
+            <div>
+                <h1>Your games</h1>
+                <p>Welcome, {{ session.username }}. A little planning goes a long way.</p>
+            </div>
+        </div>
+        <div class="dashboard-layout">
+            <section class="panel saved-game-panel">
+                {% if record.game %}
+                    {% set saved = record.game %}
+                    <div class="saved-game-art">
+                        <img src="{{ url_for('static', filename=characters[saved.character.avatar].image) }}"
+                             alt="{{ saved.character_type }}">
+                        <span class="scene-tag">{{ 'Completed' if saved.finished else 'Day ' ~ saved.day ~ ' of 14' }}</span>
+                    </div>
+                    <div class="saved-game-copy">
+                        <span class="section-label">{{ 'Latest result' if saved.finished else 'Continue your journey' }}</span>
+                        <h2>{{ saved.character.name }}</h2>
+                        <p class="muted">{{ saved.character_type }}</p>
+                        <div class="mini-stats"><span><strong>{{ '%.2f'|format(saved.gpa) }}</strong> GPA</span><span><strong>${{ saved.money }}</strong> Cash</span><span><strong>{{ saved.energy }}</strong> Energy</span></div>
+                        <a class="button button-primary"
+                           href="{{ url_for('results' if saved.finished else 'planner') }}">{{ 'View results' if saved.finished else 'Continue game' }} <span aria-hidden="true">→</span></a>
+                        <p class="saved-time">Saved <time datetime="{{ record.updated_at }}">{{ record.updated_at|display_time }}</time></p>
+                    </div>
+                {% else %}
+                    <div class="empty-game-art">
+                        <img src="{{ url_for('static', filename='images/backgrounds/campus.png') }}"
+                             alt="Your campus">
+                    </div>
+                    <div class="saved-game-copy">
+                        <h2>Your story starts here</h2>
+                        <p class="muted">Choose a character and plan your first day.</p>
+                    </div>
+                {% endif %}
+            </section>
+            <section class="panel new-game-panel">
+                <h2>Start a new game</h2>
+                <div class="student-line" aria-hidden="true">
+                    {% for profile in characters.values() %}
+                        <img src="{{ url_for('static', filename=profile.image) }}" alt="">
+                    {% endfor %}
+                </div>
+                <form action="{{ url_for('start') }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+                    <label for="player-name">Player name</label>
+                    <input id="player-name"
+                           name="player_name"
+                           value="{{ session.username }}"
+                           required
+                           maxlength="24"
+                           placeholder="Your name in the game">
+                    <button class="button button-primary button-full"
+                            type="submit">Choose a character <span aria-hidden="true">→</span></button>
+                </form>
+                {% if record.game and not record.game.finished %}<p class="field-help">Starting another game replaces your current run after confirmation.</p>{% endif %}
+            </section>
+        </div>
+        <section class="panel history-panel">
+            <div class="section-heading">
+                <h2>Completed games</h2>
+                <span class="count-badge">{{ record.history|length }}</span>
+            </div>
+            {% if record.history %}
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Player</th>
+                                <th>Character</th>
+                                <th>GPA</th>
+                                <th>Cash</th>
+                                <th>Finished</th>
+                                <th>Records</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for result in record.history|reverse %}
+                                <tr>
+                                    <td>{{ result.player_name }}</td>
+                                    <td>{{ result.character_type }}</td>
+                                    <td>{{ '%.2f'|format(result.gpa) }}</td>
+                                    <td>${{ result.money }}</td>
+                                    <td><time datetime="{{ result.finished_at }}">{{ result.finished_at|display_time }}</time></td>
+                                    <td><a class="inline-link"
+                                           href="{{ url_for('export_csv', game_id=result.game_id) }}">Download CSV</a></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+    {% else %}<div class="empty-state"><span class="empty-symbol" aria-hidden="true">✧</span><p>Your finished games will appear here.</p><span>Complete all 14 days to see your first result.</span></div>{% endif %}
+        </section>
+    {% endif %}
+{% endblock %}

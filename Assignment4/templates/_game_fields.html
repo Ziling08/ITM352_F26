@@ -1,0 +1,4 @@
+<!-- The server checks all three fields before changing a saved game. -->
+<input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+<input type="hidden" name="game_id" value="{{ game.game_id }}">
+<input type="hidden" name="revision" value="{{ game.revision }}">

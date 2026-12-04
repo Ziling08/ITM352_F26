@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Final results · Final Week Survival{% endblock %}
+{% block content %}
+    <div class="page-heading">
+        <div>
+            <h1>Final results</h1>
+            <p>Fourteen days, one journey. Here is how you finished.</p>
+        </div>
+        <a class="button button-secondary button-small"
+           href="{{ url_for('home') }}">My games <span aria-hidden="true">→</span></a>
+    </div>
+    <section class="result-hero panel">
+        <div class="result-portrait">
+            <img src="{{ url_for('static', filename=characters[game.character.avatar].image) }}"
+                 alt="{{ game.character_type }}">
+        </div>
+        <div>
+            <span class="section-label">{{ game.character.name }} · {{ game.character_type }}</span>
+            <h2>{{ ending_title|title }}</h2>
+            <p>{{ ending_description }}</p>
+        </div>
+        <span class="completion-seal">14<span>days complete</span></span>
+    </section>
+    {% include "_stats.html" %}
+    <div class="results-layout">
+        <section class="panel">
+            <div class="section-heading">
+                <h2>Your progress</h2>
+                <span class="soft-badge">Start → Finish</span>
+            </div>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Stat</th>
+                        <th>Start</th>
+                        <th>Final</th>
+                        <th>Change</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stat in ['gpa', 'money', 'energy', 'happiness'] %}
+                        {% set change = (game[stat] - game.starting_stats[stat])|round(2) %}
+                        <tr>
+                            <td>{{ 'GPA' if stat == 'gpa' else 'Cash' if stat == 'money' else stat|capitalize }}</td>
+                            <td>{{ '$' if stat == 'money' else '' }}{{ '%.2f'|format(game.starting_stats[stat]) if stat == 'gpa' else game.starting_stats[stat] }}</td>
+                            <td>{{ '$' if stat == 'money' else '' }}{{ '%.2f'|format(game[stat]) if stat == 'gpa' else game[stat] }}</td>
+                            <td class="{{ 'status-good' if change > 0 else 'status-warn' if change < 0 else '' }}">{{ '+' if change > 0 else '-' if change < 0 else '' }}{{ '$' if stat == 'money' else '' }}{{ '%.2f'|format(change|abs) if stat == 'gpa' else change|abs }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+        <section class="panel course-panel"><div class="section-heading"><h2>Course results</h2></div>{% include "_courses.html" %}</section>
+    </div>
+    <section class="panel daily-records-panel">
+        <div class="section-heading">
+            <h2>Daily records</h2>
+            <a class="button button-secondary button-small"
+               href="{{ url_for('export_csv', game_id=game.game_id) }}">Download CSV ↓</a>
+        </div>
+        <div class="table-scroll"><table><thead><tr><th>Day</th><th>GPA</th><th>Cash</th><th>Unpaid wages</th><th>Energy</th><th>Happiness</th><th>Study hours</th></tr></thead><tbody>{% for day in game.daily_records %}<tr><td>{{ day.day }}</td><td>{{ '%.2f'|format(day.gpa) }}</td><td>${{ day.money }}</td><td>{{ '$' ~ day.unpaid_wages if day.unpaid_wages is defined else '—' }}</td><td>{{ day.energy }}</td><td>{{ day.happiness }}</td><td>{{ day.study_hours }}</td></tr>{% endfor %}</tbody></table></div>
+    </section>
+    {% if game.events %}<details class="panel final-events"><summary>Final day events</summary>{% include "_events.html" %}</details>{% endif %}
+{% endblock %}

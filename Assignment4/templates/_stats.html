@@ -1,0 +1,10 @@
+<div class="stats-grid">
+    {% for stat, label, threshold in [('gpa', 'GPA', 2.5), ('money', 'Cash available', game.daily_expense), ('energy', 'Energy', 25), ('happiness', 'Happiness', 30)] %}
+        <div class="stat-card{% if game[stat] < threshold %} stat-low{% endif %}">
+            <img src="{{ url_for('static', filename='icons/' ~ stat ~ '.png') }}"
+                 alt=""
+                 class="stat-icon">
+            <div><span class="stat-label">{{ label }}</span><strong>{% if stat == "gpa" %}{{ '%.2f'|format(game[stat]) }}{% elif stat == "money" %}${{ game[stat] }}{% else %}{{ game[stat] }}<small>/100</small>{% endif %}</strong></div>
+        </div>
+    {% endfor %}
+</div>

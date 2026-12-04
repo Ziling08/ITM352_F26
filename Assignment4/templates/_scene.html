@@ -1,0 +1,7 @@
+<section class="campus-scene" aria-label="Your character on campus">
+    <div class="scene-top"><span class="scene-tag">{{ 'Journey complete' if game.finished else 'Day ' ~ game.day ~ ' of 14' }}</span>{% if not game.finished %}<span class="scene-tag">{{ game.hours }} hours left today</span>{% endif %}</div>
+    <img class="scene-student"
+         src="{{ url_for('static', filename=characters[game.character.avatar].image) }}"
+         alt="{{ game.character_type }}">
+    <div class="scene-name"><strong>{{ game.character.name }}</strong><span>{{ game.character_type }}</span></div>
+</section>

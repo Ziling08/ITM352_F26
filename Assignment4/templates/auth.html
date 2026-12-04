@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Create account' if mode == 'register' else 'Log in' }} · Final Week Survival{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block content %}
+    <section class="auth-layout">
+        <div class="auth-art" aria-hidden="true">
+            <img class="auth-student"
+                 src="{{ url_for('static', filename='images/characters/female1.png') }}"
+                 alt="">
+        </div>
+        <div class="auth-content">
+            <h1>{{ 'Create account' if mode == 'register' else 'Log in' }}</h1>
+            <p class="muted">{{ 'Your next chapter starts here.' if mode == 'register' else 'Pick up where you left off.' }}</p>
+            <!-- The same template handles both account forms. -->
+            <form method="post" action="{{ url_for(mode) }}">
+                <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+                <label for="username">Username</label>
+                <input id="username"
+                       name="username"
+                       value="{{ username }}"
+                       required
+                       minlength="3"
+                       maxlength="20"
+                       pattern="[A-Za-z0-9_]{3,20}"
+                       autocomplete="username"
+                       autocapitalize="none"
+                       spellcheck="false"
+                       placeholder="Enter your username"{% if mode == 'register' %} aria-describedby="username-help"{% endif %}>
+                {% if mode == "register" %}<p class="field-help"
+                                              id="username-help">3–20 letters, numbers, or underscores.</p>{% endif %}
+                <label for="password">Password</label>
+                <input id="password"
+                       name="password"
+                       type="password"
+                       required
+                       minlength="8"
+                       maxlength="128"
+                       autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}"
+                       placeholder="{{ 'At least 8 characters' if mode == 'register' else 'Enter your password' }}">
+                {% if mode == "register" %}
+                    <label for="confirmation">Confirm password</label>
+                    <input id="confirmation"
+                           name="confirmation"
+                           type="password"
+                           required
+                           minlength="8"
+                           maxlength="128"
+                           autocomplete="new-password"
+                           placeholder="Enter your password again">
+                {% endif %}
+                <button class="button button-primary button-full" type="submit">{{ 'Create account' if mode == 'register' else 'Log in' }} <span aria-hidden="true">→</span></button>
+            </form>
+            <p class="auth-switch">{{ 'Already have an account?' if mode == 'register' else 'New here?' }} <a href="{{ url_for('login' if mode == 'register' else 'register') }}">{{ 'Log in' if mode == 'register' else 'Create account' }}</a></p>
+            <a class="back-link" href="{{ url_for('home') }}">← Back to menu</a>
+        </div>
+    </section>
+{% endblock %}
