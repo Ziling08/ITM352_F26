@@ -50,19 +50,111 @@
                 </tbody>
             </table>
         </section>
-        <section class="panel course-panel"><div class="section-heading"><h2>Course results</h2></div>{% include "_courses.html" %}</section>
+        <section class="panel course-panel">
+            <div class="section-heading">
+                <h2>Course results</h2>
+            </div>
+            {% include "_courses.html" %}
+        </section>
     </div>
+    <!-- Show the results from the Pandas analysis. -->
+    <section class="panel performance-analysis">
+        <div class="section-heading">
+            <h2>Performance Analysis</h2>
+            <span class="soft-badge">14-day summary</span>
+        </div>
+        <div class="analysis-grid">
+            <div class="analysis-card">
+                <p>Average GPA</p>
+                <h2>{{ '%.2f'|format(average_gpa) }}</h2>
+            </div>
+            <div class="analysis-card">
+                <p>Highest GPA</p>
+                <h2>{{ '%.2f'|format(highest_gpa) }}</h2>
+            </div>
+            <div class="analysis-card">
+                <p>Total Study Hours</p>
+                <h2>{{ total_study }} hrs</h2>
+            </div>
+            <div class="analysis-card">
+                <p>Total Wages Received</p>
+                <h2>${{ total_wages }}</h2>
+            </div>
+            <div class="analysis-card">
+                <p>Average Energy</p>
+                <h2>{{ average_energy }}/100</h2>
+            </div>
+            <div class="analysis-card">
+                <p>Average Happiness</p>
+                <h2>{{ average_happiness }}/100</h2>
+            </div>
+        </div>
+    </section>
     <section class="panel chart-panel">
         <div class="section-heading"><h2>Your 14-day journey</h2><span class="soft-badge">Daily trends</span></div>
         <p class="muted">See how your GPA, cash, energy, and happiness changed throughout finals.</p>
         <img class="results-chart" src="{{ chart_image }}" alt="Four line charts showing GPA, cash, energy, and happiness from the start of the game through the daily records.">
     </section>
-    <section class="panel final-friends"><h2>Life beyond finals</h2><div class="popup-changes"><div><span>Promises kept</span><strong>{{ game.promises|selectattr('status','equalto','kept')|list|length }}</strong></div><div><span>Promises broken</span><strong>{{ game.promises|selectattr('status','equalto','broken')|list|length }}</strong></div><div><span>Cat care days</span><strong>{{ game.cat_days }}</strong></div></div>{% for friend, score in game.relationships.items() %}<div class="friend-row"><strong>{{ friend }}</strong><span>{{ score }}/100</span><div class="friend-track"><span style="width:{{ score }}%"></span></div></div>{% endfor %}{% if game.cat %}<p>{{ game.cat_name }} survived finals with you! 🐈</p>{% endif %}</section>
+    <!-- Show friendships, promises, and cat care. -->
+    <section class="panel final-friends">
+        <h2>Life beyond finals</h2>
+        <div class="popup-changes">
+            <div>
+                <span>Promises kept</span>
+                <strong>{{ game.promises|selectattr('status','equalto','kept')|list|length }}</strong>
+            </div>
+            <div>
+                <span>Promises broken</span>
+                <strong>{{ game.promises|selectattr('status','equalto','broken')|list|length }}</strong>
+            </div>
+            <div>
+                <span>Cat care days</span>
+                <strong>{{ game.cat_days }}</strong>
+            </div>
+        </div>
+        {% for friend, score in game.relationships.items() %}
+            <div class="friend-row">
+                <strong>{{ friend }}</strong>
+                <span>{{ score }}/100</span>
+                <progress class="friend-track" value="{{ score }}" max="100"
+                          aria-label="Friendship with {{ friend }}"
+                          style="width: 100%; accent-color: #7e9d70;"></progress>
+            </div>
+        {% endfor %}
+        {% if game.cat %}
+            <p>{{ game.cat_name }} survived finals with you! 🐈</p>
+        {% endif %}
+    </section>
     <section class="panel achievement-panel">
         <div class="section-heading"><h2>Bonus endings &amp; achievements</h2><span class="soft-badge">{{ achievements|length }} unlocked</span></div>
-        {% if bonus_endings %}<div class="achievement-grid">{% for title, description in bonus_endings %}<article class="achievement-card special-ending"><strong>✦ {{ title }}</strong><p>{{ description }}</p></article>{% endfor %}</div>{% endif %}
-        {% if achievements %}<div class="achievement-grid">{% for title, description in achievements %}<article class="achievement-card"><strong>★ {{ title }}</strong><p>{{ description }}</p></article>{% endfor %}</div>{% else %}<p class="muted">No achievements unlocked this time. Try a new strategy!</p>{% endif %}
-        {% if game.cat %}<div class="final-pet"><img src="{{ url_for('static', filename='images/cat/orange_cat.png') }}" alt="{{ game.cat_name }}"><p>{{ game.cat_name }} · {{ game.cat_days }} days together</p></div>{% endif %}
+        {% if bonus_endings %}
+            <div class="achievement-grid">
+                {% for title, description in bonus_endings %}
+                    <article class="achievement-card special-ending">
+                        <strong>✦ {{ title }}</strong>
+                        <p>{{ description }}</p>
+                    </article>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% if achievements %}
+            <div class="achievement-grid">
+                {% for title, description in achievements %}
+                    <article class="achievement-card">
+                        <strong>★ {{ title }}</strong>
+                        <p>{{ description }}</p>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="muted">No achievements unlocked this time. Try a new strategy!</p>
+        {% endif %}
+        {% if game.cat %}
+            <div class="final-pet">
+                <img src="{{ url_for('static', filename='images/cat/orange_cat.png') }}" alt="{{ game.cat_name }}">
+                <p>{{ game.cat_name }} · {{ game.cat_days }} days together</p>
+            </div>
+        {% endif %}
     </section>
     <section class="panel daily-records-panel">
         <div class="section-heading">
@@ -70,8 +162,40 @@
             <a class="button button-secondary button-small"
                href="{{ url_for('export_csv', game_id=game.game_id) }}">Download CSV ↓</a>
         </div>
-        <div class="table-scroll"><table><thead><tr><th>Day</th><th>GPA</th><th>Cash</th><th>Unpaid wages</th><th>Energy</th><th>Happiness</th><th>Study hours</th></tr></thead><tbody>{% for day in game.daily_records %}<tr><td>{{ day.day }}</td><td>{{ '%.2f'|format(day.gpa) }}</td><td>${{ day.money }}</td><td>{{ '$' ~ day.unpaid_wages if day.unpaid_wages is defined else '—' }}</td><td>{{ day.energy }}</td><td>{{ day.happiness }}</td><td>{{ day.study_hours }}</td></tr>{% endfor %}</tbody></table></div>
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Day</th>
+                        <th>GPA</th>
+                        <th>Cash</th>
+                        <th>Unpaid wages</th>
+                        <th>Energy</th>
+                        <th>Happiness</th>
+                        <th>Study hours</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for day in game.daily_records %}
+                        <tr>
+                            <td>{{ day.day }}</td>
+                            <td>{{ '%.2f'|format(day.gpa) }}</td>
+                            <td>${{ day.money }}</td>
+                            <td>{{ '$' ~ day.unpaid_wages if day.unpaid_wages is defined else '—' }}</td>
+                            <td>{{ day.energy }}</td>
+                            <td>{{ day.happiness }}</td>
+                            <td>{{ day.study_hours }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </section>
-    {% if game.events %}<details class="panel final-events"><summary>Final day events</summary>{% include "_events.html" %}</details>{% endif %}
+    {% if game.events %}
+        <details class="panel final-events">
+            <summary>Final day events</summary>
+            {% include "_events.html" %}
+        </details>
+    {% endif %}
 {% endblock %}
 {% block popup %}{% include "_popup.html" %}{% endblock %}

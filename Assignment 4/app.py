@@ -3,6 +3,7 @@ import csv
 import io
 import os
 import secrets
+import pandas as pd
 from datetime import datetime, timedelta, timezone
 
 from flask import Flask, Response, flash, redirect, render_template, request, session, url_for
@@ -33,7 +34,7 @@ def prepare_request():
     if request.endpoint in protected and "username" not in session:
         return show_message("Please log in to continue.", "login")
 
-# Stop the browser from caching private pages.
+    
 @app.after_request
 def keep_private_pages_uncached(response):
     if request.endpoint != "static":
@@ -67,12 +68,12 @@ def data_file_error(error):
     app.logger.error("Data file error: %s", error)
     return render_template("error.html", message="Your account or save file could not be read or saved. Check the data files before continuing; do not delete your existing progress."), 503
 
-
+# Show a message and go to another page.
 def show_message(message, page, category="error"):
     flash(message, category)
     return redirect(url_for(page))
 
-#Load the signed-in account only, then check the saved game structure.
+# Load the current user's saved game.
 def get_record():
     """Load the signed-in account only, then check the saved game structure."""
     record = storage.load_player(session["username"])
@@ -83,14 +84,14 @@ def get_record():
 
 
 def current_form(game):
-    # Prevent a repeated submission from changing the game twice.
+    # Make sure the same action is not processed twice.
     if game is None:
         return False
     if request.form.get("game_id") != game["game_id"]:
         return False
     return request.form.get("revision") == str(game["revision"])
 
-
+# Get the game ID and version.
 def game_version(game):
     if game is None:
         return ["", 0]
@@ -104,7 +105,7 @@ def game_destination(game):
         return "results"
     return "planner"
 
-# Home page: show the welcome page or the player's saved games.
+# Show the home page and any saved games.
 @app.route("/")
 def home():
     record = None
@@ -112,12 +113,12 @@ def home():
         record = get_record()
     return render_template("index.html", record=record)
 
-
+# Clear the old session and save the username.
 def sign_in(username):
     session.clear()
     session["username"] = username
 
-# GET shows the registration form and POST creates an account.
+# Show the sign-up form or create a new account.
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if "username" in session:
@@ -342,12 +343,38 @@ def results():
     game = get_record()["game"]
     if game_destination(game) != "results":
         return redirect(url_for(game_destination(game)))
+
     title, description = get_ending(game)
-    # Embed the chart so a failed second HTTP request cannot leave a blank image.
+
+    # Use Pandas to analyze the daily game records.
+    df = pd.DataFrame(game["daily_records"])
+
+    average_gpa = round(df["gpa"].mean(), 2)
+    total_study = df["study_hours"].sum()
+    total_wages = df["wages_paid"].sum()
+    average_happiness = round(df["happiness"].mean(), 2)
+    average_energy = round(df["energy"].mean(), 2)
+    highest_gpa = df["gpa"].max()
+
+    # Generate the final charts.
     from charts import chart_data_uri
-    return render_template("results.html", game=game, ending_title=title,
-                           ending_description=description, chart_image=chart_data_uri(game),
-                           bonus_endings=get_bonus_endings(game), achievements=get_achievements(game))
+
+    return render_template(
+        "results.html",
+        game=game,
+        ending_title=title,
+        ending_description=description,
+        chart_image=chart_data_uri(game),
+        bonus_endings=get_bonus_endings(game),
+        achievements=get_achievements(game),
+        average_gpa=average_gpa,
+        total_study=total_study,
+        total_wages=total_wages,
+        average_happiness=average_happiness,
+        average_energy=average_energy,
+        highest_gpa=highest_gpa
+    )
+
 
 # Export the daily records to CSV.
 @app.route("/export/<game_id>")

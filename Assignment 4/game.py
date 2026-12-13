@@ -1,4 +1,6 @@
-"""Game rules and state changes, separate from web routes and account storage."""
+#Game rules and player stats.
+#Ziyan He and Ziling He
+#ITM352 F26 Assignment 4
 
 import json
 import random
@@ -18,7 +20,7 @@ PAYDAYS = [4, 7, 11, 14]
 
 BASE_DIR = Path(__file__).resolve().parent
 
-#Load the public character profiles from JSON.
+# Load character data from JSON.
 def load_characters():
     with open(BASE_DIR / "static" / "characters.json", "r", encoding="utf-8") as file:
         return json.load(file)
@@ -26,10 +28,11 @@ def load_characters():
 
 CHARACTERS = load_characters()
 
+# Load course data from JSON.
 with open(BASE_DIR / "data" / "courses.json", "r", encoding="utf-8") as file:
     COURSE_PROFILES = json.load(file)
 
-# Basic activity settings
+# Stat changes for each activity.
 ACTIVITIES = {
     "study": {
         "gpa": 0.08,
@@ -122,7 +125,7 @@ RANDOM_EVENTS = [
 ]
 
 
-# Extra events keep each run different. Positive events share the lucky bonus.
+# More random events to make each game different.
 RANDOM_EVENTS += [
     {"name": "Cancelled Class", "message": "Your professor cancelled class. You finally got a break!", "weight": 10, "changes": {"energy": 15, "happiness": 8}},
     {"name": "Free Campus Lunch", "message": "A campus club gave you a free lunch and a gift card.", "weight": 10, "changes": {"money": 20, "happiness": 10}},
@@ -136,6 +139,7 @@ RANDOM_EVENTS += [
     {"name": "Group Project Trouble", "message": "A teammate forgot to finish their part.", "weight": 8, "changes": {"energy": -10, "happiness": -10}},
 ]
 
+# Events that can happen after adopting a cat.
 CAT_EVENTS = [
     {"name": "Cat on Your Notes", "message": "{cat} knocked your notes off the desk, then looked adorable.", "changes": {"energy": -5, "happiness": 8}},
     {"name": "Lap Nap", "message": "{cat} fell asleep on your lap while you studied.", "changes": {"happiness": 10}},
@@ -143,7 +147,7 @@ CAT_EVENTS = [
     {"name": "Viral Cat Photo", "message": "Everyone loved your photo of {cat}!", "changes": {"happiness": 15}},
 ]
 
-# Get activity effects based on character
+# Get the activity values for the selected character.
 def get_activities(avatar):
     """Copy base activities and apply the selected character's JSON overrides."""
     activities = {}
@@ -168,7 +172,7 @@ def make_courses(current_day=1, finished=False):
         courses[course_id] = course
     return courses
 
-
+# Update older saved games.
 def upgrade_game(game):
     if not isinstance(game, dict):
         raise OSError("Invalid game save.")
@@ -195,14 +199,14 @@ def upgrade_game(game):
     except (KeyError, TypeError, AttributeError) as error:
         raise OSError("Invalid old game save.") from error
 
-
+# Find the next payday that has not been paid yet.
 def next_payday(game):
     for day in PAYDAYS:
         if day >= game["day"] and day not in game["paid_days"]:
             return day
     return None
 
-#Wages are paid on the next payday, if any, and added to the player's cash.
+# Add wages to cash on payday.
 def pay_wages(game):
     if game["day"] not in PAYDAYS or game["day"] in game["paid_days"]:
         return 0
@@ -212,8 +216,8 @@ def pay_wages(game):
     game["paid_days"].append(game["day"])
     return amount
 
-#Evaluate each assignment and final exam once, using that course's progress.
-# Give the assignment reward as soon as its target is reached, only once.
+# Check if the assignment is finished.
+# Give the GPA bonus only once.
 def complete_assignment(game, course):
     if course["assignment_status"] == "pending" and game["day"] <= course["due_day"] and course["progress"] >= course["target"]:
         course["assignment_status"] = "completed"
@@ -224,7 +228,7 @@ def complete_assignment(game, course):
         return f"{course['name']} assignment completed! GPA +{reward:.2f}."
     return ""
 
-
+# Check assignments and finals when they are due.
 def check_deadlines(game):
     messages = []
     for course in game["courses"].values():
@@ -300,7 +304,7 @@ def check_stats(game):
     game["unpaid_wages"] = max(0, game["unpaid_wages"])
 
 
-# Perform an activity
+# Perform the selected activity.
 def perform_activity(game, activity, course_id="accounting"):
     """Validate the activity and resources before changing any values; return feedback."""
     if game["finished"]:
@@ -369,7 +373,7 @@ def apply_event(game, event):
     })
 
 
-# Generate random events
+# Choose random events.
 def random_event(game):
     """Draw events only during daily settlement, so refreshing never rerolls an event."""
     game["events"] = []
@@ -378,7 +382,7 @@ def random_event(game):
     low_happiness = game["happiness"] < 30
     high_gpa = game["gpa"] >= 3.80
     low_money = game["money"] < 30
-    # Everyone gets a daily event. The Lucky Student gets more good events.
+    # Choose one daily event. The Lucky Student gets good events more often.
     good_events = []
     other_events = [{"name": "Quiet Campus Day", "message": "Nothing unusual happened today.",
                      "weight": 35, "changes": {}}]
@@ -391,7 +395,7 @@ def random_event(game):
     weights = [event["weight"] for event in pool]
     event = random.choices(pool, weights=weights, k=1)[0]
     apply_event(game, event)
-    # Low energy risk
+    # Chance of getting sick when energy is low.
     if low_energy and random.random() < 0.30:
         apply_event(game, {
             "name": "Exhaustion",
@@ -401,7 +405,7 @@ def random_event(game):
                 "happiness": -10
             }
         })
-    # Low happiness risk
+    # Chance of stress when happiness is low.
     if low_happiness and random.random() < 0.25:
         apply_event(game, {
             "name": "Severe Stress",
@@ -429,9 +433,7 @@ def random_event(game):
         event["message"] = event["message"].format(cat=game["cat_name"])
         apply_event(game, event)
 
-
-# AI helped add daily popups, friend promises, cat care, and stat tracking.
-# Add missing fields so older saves can still be opened.
+# Add new fields to old saves.
 def add_new_fields(game):
     game.setdefault("recap_pending", False)
     game.setdefault("encounter", None)
@@ -461,20 +463,20 @@ def add_new_fields(game):
         game["ability"] = CHARACTERS["male2"]["ability"]
 
 
-# Save the current numbers so we can show the actual changes later.
+# Save the current stats for comparison.
 def stat_snapshot(game):
     return {stat: game[stat] for stat in STAT_NAMES}
 
-
+# Compare the current stats with the previous stats.
 def stat_changes(game, before):
     return {stat: round(game[stat] - before[stat], 2) for stat in STAT_NAMES}
 
-
+# Keep friendship scores between 0 and 100.
 def relationship_change(game, friend, amount):
     game["relationships"][friend] = max(0, min(100, game["relationships"][friend] + amount))
 
 
-# Invitations happen on several days, and the cat appears once per game.
+# Choose when friends send invitations or the cat appears.
 def make_encounter(game):
     day = game["day"]
     if not game["cat_offered"] and 3 <= day <= 8:
@@ -491,7 +493,7 @@ def make_encounter(game):
             game["encounter"] = {"type": "invite", "friend": friend, "course": FRIENDS[friend]}
 
 
-# Accept, decline, or offer a different day for a study session.
+# Handle cat adoption and study invitations.
 def respond_encounter(game, choice, proposed_day="", cat_name=""):
     encounter = game["encounter"]
     if game["finished"] or game["recap_pending"] or not encounter:
@@ -535,7 +537,7 @@ def respond_encounter(game, choice, proposed_day="", cat_name=""):
     return True, message
 
 
-# A promised study session uses the same time and energy as normal study.
+# Studying with a friend takes the same time and energy as studying alone.
 def attend_promise(game, promise_id):
     if game["finished"] or game["recap_pending"] or game["encounter"]:
         return False, "Please respond to the popup first."
@@ -558,7 +560,7 @@ def attend_promise(game, promise_id):
     return False, "This study session is not available today."
 
 
-# Missing a promised meeting has consequences, even if you studied alone.
+# Check for missed study sessions.
 def check_promises(game):
     messages = []
     for promise in game["promises"]:
@@ -570,7 +572,7 @@ def check_promises(game):
     return messages
 
 
-# Caring for the cat costs cash each night and gives a happiness boost.
+# Pay for cat care and increase happiness each day.
 def care_for_cat(game):
     if not game["cat"]:
         return ""
@@ -583,7 +585,7 @@ def care_for_cat(game):
     return f"{game['cat_name']} kept you company! Cat care -$10, happiness +12 before limits."
 
 
-# Move to the next day
+# Finish the current day.
 def next_day(game):
     if game["finished"]:
         return "The game has ended."
@@ -591,11 +593,11 @@ def next_day(game):
     if game["recap_pending"] or game["encounter"]:
         return "Please respond to the popup first."
     messages = []
-    # Wages arrive before living expenses are deducted on a payday.
+    # Pay wages before taking out daily expenses.
     wages_paid = pay_wages(game)
     if wages_paid:
         messages.append(f"Payday! ${wages_paid} transferred to your cash.")
-    # Daily academic pressure
+    # Lower GPA if energy is too low.
     game["gpa"] -= 0.05
     messages.append("Daily academic pressure: GPA -0.05.")
     # No studying penalty
@@ -641,16 +643,18 @@ def next_day(game):
     if cat_message:
         messages.append(cat_message)
     check_stats(game)
-    # Random events
+    # Pick the random events for today.
     random_event(game)
     # Overnight recovery
     game["energy"] += 10
     check_stats(game)
     messages.append("Overnight recovery: energy +10 before limits.")
+    # Save the daily report and stat changes.
     game["last_summary"] = messages
     game["daily_change"] = stat_changes(game, game["day_start"])
     game["recap_pending"] = True
     game["last_action"] = None
+    # Save the daily stats for the results and charts.
     game["daily_records"].append({
         "day": game["day"], "gpa": game["gpa"], "money": game["money"],
         "energy": game["energy"], "happiness": game["happiness"],
@@ -669,7 +673,7 @@ def next_day(game):
         game["finished"] = True
 
         return "Your 14-day journey is complete. Your results have been saved."
-    # Start a new day
+    # Reset hours for the next day.
     game["day"] += 1
     game["hours"] = DAILY_HOURS
     game["study_hours"] = 0
@@ -677,7 +681,7 @@ def next_day(game):
     make_encounter(game)
     return f"Day {game['day'] - 1} complete. You are ready for Day {game['day']}."
 
-#check that a game save is valid and complete, with all required fields and reasonable values.
+# Check if the saved game has valid data.
 def validate_game(game):
     if not isinstance(game, dict) or game.get("schema_version") != 2:
         raise OSError("Unsupported game save version.")
@@ -778,7 +782,7 @@ def validate_game(game):
     except (KeyError, TypeError, ValueError, AttributeError) as error:
         raise OSError("Invalid game save: " + str(error)) from error
 
-#ending determination based on final stats
+# Choose the ending based on the final stats.
 def get_ending(game):
     if game["gpa"] >= 3.8 and game["energy"] >= 70 and game["happiness"] >= 80 and game["money"] >= 200:
         return "THE PERFECT STUDENT", "You balanced every part of college life."
@@ -804,7 +808,7 @@ def get_ending(game):
 
 
 
-# Bonus endings do not hide the main academic/financial ending.
+# Add extra endings without replacing the main ending.
 def get_bonus_endings(game):
     endings = []
     if game["cat"] and game["cat_days"] > 0:
@@ -816,7 +820,7 @@ def get_bonus_endings(game):
     return endings
 
 
-# Achievements are based on the real saved game records.
+# Check which achievements the player earned.
 def get_achievements(game):
     achievements = []
     records = game["daily_records"]

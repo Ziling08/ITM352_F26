@@ -490,3 +490,32 @@ body:has(.popup-backdrop) { overflow: hidden; }
 .activity-grid { grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); }
 @media (max-width: 520px) { .activity-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .scene-pet { left: 54%; width: 65px; } .scene-pet img { height: 65px; } .stat-card strong { font-size: 20px; } }
 @media (prefers-reduced-motion: reduce) { .stat-track span, .event-bad, .event-good, .assignment-celebration { animation: none !important; } }
+
+/* Performance analysis */
+.performance-analysis {
+    margin: 24px 0;
+}
+
+.analysis-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.analysis-card {
+    background: #f7f7f0;
+    border: 1px solid #dce2d5;
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+}
+
+.analysis-card p {
+    color: #68786d;
+    font-size: 14px;
+}
+
+.analysis-card h2 {
+    color: #345747;
+    margin: 8px 0;
+}
