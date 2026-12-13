@@ -1,0 +1,6 @@
+{
+    "123": {
+        "password_hash": "scrypt:32768:8:1$JIYuK7NfCA67hYLF$7caf9b955a2e091a02c050a6c81bf0d70c3bf5fad6627cae25e3da9860eb709e34523d0deae9cf3a2cebc867f10586a9dbb364be6c341f07cac07d08ff179d98",
+        "created_at": "2026-12-13T07:08:10+00:00"
+    }
+}

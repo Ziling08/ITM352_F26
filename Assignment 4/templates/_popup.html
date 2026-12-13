@@ -1,0 +1,69 @@
+{% if game.recap_pending or game.encounter %}
+{% set tone = namespace(bad=false, good=false) %}
+{% if game.recap_pending %}
+    {% for event in game.events %}
+        {% if event.tone|default('') == 'negative' %}{% set tone.bad = true %}{% endif %}
+        {% if event.tone|default('') == 'positive' %}{% set tone.good = true %}{% endif %}
+        {% for change in event.changes.values() %}
+            {% if change < 0 %}{% set tone.bad = true %}{% elif change > 0 %}{% set tone.good = true %}{% endif %}
+        {% endfor %}
+    {% endfor %}
+{% endif %}
+<div class="popup-backdrop{% if tone.bad %} event-bad{% elif tone.good %} event-good{% endif %}">
+    <section class="daily-popup" role="dialog" aria-modal="true" aria-labelledby="popup-title">
+        {% for category, message in notices if category == "error" %}<p class="notice notice-error">{{ message }}</p>{% endfor %}
+        {% if game.recap_pending %}
+            <span class="section-label">Daily report · Day {{ game.daily_records[-1].day }}</span>
+            <h2 id="popup-title">{{ 'Final day complete!' if game.finished else 'Your day is complete!' }}</h2>
+            <p class="muted">Here is what changed since the start of the day.</p>
+            <div class="popup-changes">
+                {% for stat, label in [('gpa','GPA'),('money','Cash'),('energy','Energy'),('happiness','Happiness'),('unpaid_wages','Unpaid wages')] %}
+                {% set change = game.daily_change.get(stat, 0) %}
+                <div><span>{{ label }}</span><strong class="{{ 'status-good' if change > 0 else 'status-warn' if change < 0 else 'muted' }}">{{ '%+.2f'|format(change) if stat == 'gpa' else ('+' if change > 0 else '-' if change < 0 else '') ~ ('$' if stat in ['money','unpaid_wages'] else '') ~ (change|abs|int) }}</strong></div>
+                {% endfor %}
+            </div>
+            <h3 class="popup-subtitle">Today's random events</h3>
+            {% include "_events.html" %}
+            <h3 class="popup-subtitle">Daily settlement</h3>
+            <ul class="popup-summary">{% for message in game.last_summary %}<li>{{ message }}</li>{% endfor %}</ul>
+            <form action="{{ url_for('dismiss_recap') }}" method="post">
+                {% include "_game_fields.html" %}
+                <button class="button button-primary button-full" type="submit" autofocus>{{ 'See my results' if game.finished else 'Continue to Day ' ~ game.day }} →</button>
+            </form>
+        {% elif game.encounter.type == 'cat' %}
+            <span class="section-label">A surprise on campus · Day {{ game.day }}</span>
+            <img class="cat-illustration" src="{{ url_for('static', filename='images/cat/orange_cat.png') }}" alt="A little orange cat">
+            <h2 id="popup-title">A little cat needs a home!</h2>
+            <p>You find a small orange cat near the library. The shelter says the cat is ready for adoption. Would you like to give your new friend a name and a home?</p>
+            <div class="popup-changes"><div><span>Daily care</span><strong class="status-warn">−$10</strong></div><div><span>Daily happiness</span><strong class="status-good">+12</strong></div></div>
+            <p class="field-help">Care starts tonight. If you run out of cash, only available cash is deducted.</p>
+            <form action="{{ url_for('encounter_response') }}" method="post" class="popup-buttons">
+                {% include "_game_fields.html" %}
+                <div class="cat-name-input"><label for="cat_name">Name your cat</label><input id="cat_name" name="cat_name" maxlength="20" placeholder="Mochi" autofocus><p class="field-help">Leave blank to use Mochi.</p></div>
+                <button class="button button-primary" name="choice" value="adopt">Adopt my cat</button>
+                <button class="button button-secondary" name="choice" value="decline">Let the shelter find a home</button>
+            </form>
+        {% else %}
+            <span class="section-label">New message · Day {{ game.day }}</span>
+            <h2 id="popup-title">{{ game.encounter.friend }} wants to study!</h2>
+            <div class="friend-message">“Hey {{ game.character.name }}! Want to study {{ game.courses[game.encounter.course].name }} together today?”</div>
+            <p class="field-help">Friendship: {{ game.relationships[game.encounter.friend] }}/100. Meeting takes 2 hours; keep your promise for +15 friendship, +5 bonus course progress and +10 happiness on top of normal study effects. Declining costs 5 friendship; missing an agreed meeting costs 20 friendship and 10 happiness.</p>
+            <form action="{{ url_for('encounter_response') }}" method="post" class="popup-buttons">
+                {% include "_game_fields.html" %}
+                <button class="button button-primary" name="choice" value="accept" autofocus>Accept today</button>
+                <button class="button button-secondary" name="choice" value="decline">Decline</button>
+            </form>
+            {% if game.day < 14 %}
+            <form action="{{ url_for('encounter_response') }}" method="post" class="negotiate-form">
+                {% include "_game_fields.html" %}
+                <label for="proposed_day">Busy today? Suggest another day.</label>
+                <select id="proposed_day" name="proposed_day">
+                    {% for day in range(game.day + 1, [15, game.day + 4]|min) %}<option value="{{ day }}">Day {{ day }}</option>{% endfor %}
+                </select>
+                <button class="button button-secondary button-full" name="choice" value="negotiate">Negotiate &amp; promise</button>
+            </form>
+            {% endif %}
+        {% endif %}
+    </section>
+</div>
+{% endif %}

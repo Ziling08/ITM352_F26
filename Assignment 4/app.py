@@ -10,7 +10,7 @@ from flask import Flask, Response, flash, redirect, render_template, request, se
 # Import the functions for saving data and running the game.
 import storage
 from game import (CHARACTERS, PAYDAYS, get_ending, new_game, next_day, next_payday,
-                  perform_activity, upgrade_game, validate_game)
+                  perform_activity, upgrade_game, validate_game, respond_encounter, attend_promise, stat_changes, get_bonus_endings, get_achievements)
 
 # Create the Flask application.
 app = Flask(__name__)
@@ -21,7 +21,6 @@ app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
 
 @app.before_request
 def prepare_request():
-    """Prepare form tokens and protect pages that require a signed-in account."""
     if "csrf_token" not in session:
         session["csrf_token"] = secrets.token_hex(24)
 
@@ -30,19 +29,18 @@ def prepare_request():
         if not submitted.isascii() or not secrets.compare_digest(submitted, session["csrf_token"]):
             return render_template("error.html", message="This form has expired. Reload the page and try again."), 400
 
-    protected = ["start", "create_character", "planner", "activity", "advance_day", "save", "results", "export_csv"]
+    protected = ["start", "create_character", "planner", "activity", "advance_day", "save", "results", "export_csv", "dismiss_recap", "encounter_response", "study_together", "result_chart"]
     if request.endpoint in protected and "username" not in session:
         return show_message("Please log in to continue.", "login")
 
-
+# Stop the browser from caching private pages.
 @app.after_request
 def keep_private_pages_uncached(response):
-    """Ask the browser to recheck private pages after the player signs out."""
     if request.endpoint != "static":
         response.headers["Cache-Control"] = "no-store"
     return response
 
-#Make character profiles and payday settings accessible in every template.
+# Share character and payday data with all pages.
 @app.context_processor
 def shared_page_data():
     """Make character profiles and payday settings accessible in every template."""
@@ -209,7 +207,7 @@ def create_character():
     session.pop("study_focus", None)
     return show_message("Your new game is saved. Choose your first activity!", "planner", "success")
 
-
+# Show the planner and today's stat changes.
 @app.route("/planner")
 def planner():
     record = get_record()
@@ -218,9 +216,10 @@ def planner():
         return redirect(url_for(game_destination(game)))
     return render_template("planner.html", game=game, saved_at=record["updated_at"],
                            payday=next_payday(game),
-                           selected_course=session.get("study_focus", "accounting"))
+                           selected_course=session.get("study_focus", "accounting"),
+                           today_changes=stat_changes(game, game["day_start"]))
 
-
+# Run the selected activity and save the changes.
 @app.route("/activity", methods=["POST"])
 def activity():
     with storage.FILE_LOCK:
@@ -253,14 +252,14 @@ def add_history(record, game):
 
     result = {}
     for key in ["game_id", "character_type", "gpa", "money", "energy",
-                "happiness", "daily_records", "courses", "unpaid_wages"]:
+                "happiness", "daily_records", "courses", "unpaid_wages", "cat", "cat_name", "cat_days", "relationships", "promises"]:
         result[key] = game[key]
     result["player_name"] = game["character"]["name"]
     result["ending"] = get_ending(game)[0]
     result["finished_at"] = storage.current_time()
     record["history"].append(result)
 
-# Finish the current day and move to the next day or the results page.
+# End the day and save the game.
 @app.route("/next_day", methods=["POST"])
 def advance_day():
     with storage.FILE_LOCK:
@@ -270,6 +269,8 @@ def advance_day():
             return redirect(url_for(game_destination(game)))
         if not current_form(game):
             return show_message("That day was already processed or the page is out of date.", "planner")
+        if game["recap_pending"] or game["encounter"]:
+            return show_message("Please respond to the popup first.", "planner")
         message = next_day(game)
         game["revision"] += 1
 
@@ -280,6 +281,49 @@ def advance_day():
     return redirect(url_for(game_destination(game)))
 
 
+# Close the daily report.
+@app.route("/dismiss_recap", methods=["POST"])
+def dismiss_recap():
+    with storage.FILE_LOCK:
+        record = get_record()
+        game = record["game"]
+        if game and current_form(game) and game["recap_pending"]:
+            game["recap_pending"] = False
+            game["revision"] += 1
+            storage.save_player(session["username"], record)
+    return redirect(url_for(game_destination(game)))
+
+# Handle invitations and cat adoption choices.
+@app.route("/encounter", methods=["POST"])
+def encounter_response():
+    with storage.FILE_LOCK:
+        record = get_record()
+        game = record["game"]
+        if not current_form(game):
+            return show_message("This choice is out of date.", game_destination(game))
+        success, message = respond_encounter(game, request.form.get("choice", ""), request.form.get("proposed_day", ""), request.form.get("cat_name", ""))
+        if success:
+            game["revision"] += 1
+            storage.save_player(session["username"], record)
+        flash(message, "success" if success else "error")
+    return redirect(url_for(game_destination(game)))
+
+# Attend the study session with a friend.
+@app.route("/study_together", methods=["POST"])
+def study_together():
+    with storage.FILE_LOCK:
+        record = get_record()
+        game = record["game"]
+        if not current_form(game):
+            return show_message("This promise is out of date.", game_destination(game))
+        success, message = attend_promise(game, request.form.get("promise_id", ""))
+        if success:
+            game["revision"] += 1
+            storage.save_player(session["username"], record)
+        flash(message, "success" if success else "error")
+    return redirect(url_for(game_destination(game)))
+
+# Save the current game.
 @app.route("/save", methods=["POST"])
 def save():
     with storage.FILE_LOCK:
@@ -292,17 +336,20 @@ def save():
             flash("Open your current game before saving.", "error")
     return redirect(url_for(game_destination(game)))
 
-
+# Show the final results, charts, and achievements.
 @app.route("/results")
 def results():
     game = get_record()["game"]
     if game_destination(game) != "results":
         return redirect(url_for(game_destination(game)))
     title, description = get_ending(game)
+    # Embed the chart so a failed second HTTP request cannot leave a blank image.
+    from charts import chart_data_uri
     return render_template("results.html", game=game, ending_title=title,
-                           ending_description=description)
+                           ending_description=description, chart_image=chart_data_uri(game),
+                           bonus_endings=get_bonus_endings(game), achievements=get_achievements(game))
 
-# Download the daily records as a CSV file.
+# Export the daily records to CSV.
 @app.route("/export/<game_id>")
 def export_csv(game_id):
     record = get_record()
@@ -318,15 +365,31 @@ def export_csv(game_id):
         return render_template("error.html", message="That game is not available in your account."), 404
     output = io.StringIO()
     columns = ["day", "gpa", "money", "unpaid_wages", "wages_paid", "energy",
-               "happiness", "study_hours", "accounting", "itm", "statistics"]
+               "happiness", "study_hours", "accounting", "itm", "statistics",
+               "cat", "cat_name", "friendship", "promises_kept", "promises_broken"]
     writer = csv.DictWriter(output, fieldnames=columns, extrasaction="ignore")
     writer.writeheader()
     for day in selected.get("daily_records", []):
-        writer.writerow(day)
+        row = day.copy()
+        name = row.get("cat_name", "")
+        if name and name.startswith(("=", "+", "-", "@", "\t", "\r", "\n")):
+            row["cat_name"] = "'" + name
+        writer.writerow(row)
     # The download contains numeric daily records, not account credentials.
     return Response(output.getvalue(), mimetype="text/csv", headers={
         "Content-Disposition": "attachment; filename=final_week_daily_records.csv"
     })
+
+
+# Show the chart for the current user's finished game.
+@app.route("/result_chart")
+def result_chart():
+    game = get_record()["game"]
+    if game_destination(game) != "results":
+        return redirect(url_for(game_destination(game)))
+    from charts import chart_image
+    content, mime = chart_image(game)
+    return Response(content, mimetype=mime)
 
 
 if __name__ == "__main__":

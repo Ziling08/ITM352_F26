@@ -1,0 +1,763 @@
+{
+    "schema_version": 1,
+    "game": {
+        "schema_version": 2,
+        "game_id": "76a708565dfc441bb03e88ef1f163e0b",
+        "revision": 0,
+        "daily_records": [],
+        "unpaid_wages": 0,
+        "paid_days": [],
+        "study_gain": 15,
+        "courses": {
+            "accounting": {
+                "name": "Accounting",
+                "code": "ACC",
+                "color": "sage",
+                "assignment": "Financial statements",
+                "due_day": 6,
+                "target": 45,
+                "exam_day": 14,
+                "exam_target": 75,
+                "progress": 0,
+                "assignment_status": "pending",
+                "exam_status": "pending"
+            },
+            "itm": {
+                "name": "ITM",
+                "code": "ITM",
+                "color": "rose",
+                "assignment": "Application prototype",
+                "due_day": 9,
+                "target": 60,
+                "exam_day": 14,
+                "exam_target": 75,
+                "progress": 0,
+                "assignment_status": "pending",
+                "exam_status": "pending"
+            },
+            "statistics": {
+                "name": "Statistics",
+                "code": "STAT",
+                "color": "gold",
+                "assignment": "Regression report",
+                "due_day": 12,
+                "target": 75,
+                "exam_day": 14,
+                "exam_target": 75,
+                "progress": 0,
+                "assignment_status": "pending",
+                "exam_status": "pending"
+            }
+        },
+        "last_summary": [],
+        "starting_stats": {
+            "gpa": 3.0,
+            "money": 300,
+            "energy": 75,
+            "happiness": 65
+        },
+        "negative_event_multiplier": 1.0,
+        "character": {
+            "name": "123",
+            "avatar": "female3"
+        },
+        "character_type": "The Hard Worker",
+        "ability": "Earn $55 in unpaid wages per shift, paid on payday.",
+        "day": 1,
+        "hours": 8,
+        "gpa": 3.0,
+        "money": 300,
+        "energy": 75,
+        "happiness": 65,
+        "study_hours": 0,
+        "daily_expense": 30,
+        "activities": {
+            "study": {
+                "gpa": 0.08,
+                "energy": -20,
+                "happiness": -5
+            },
+            "work": {
+                "unpaid_wages": 55,
+                "energy": -20,
+                "happiness": -5
+            },
+            "rest": {
+                "energy": 30,
+                "happiness": 5
+            },
+            "all_nighter": {
+                "gpa": 0.12,
+                "energy": -35,
+                "happiness": -15
+            },
+            "socialize": {
+                "happiness": 25,
+                "money": -20,
+                "energy": -5
+            }
+        },
+        "events": [],
+        "finished": false,
+        "recap_pending": false,
+        "encounter": null,
+        "cat": false,
+        "cat_offered": false,
+        "cat_days": 0,
+        "cat_name": "",
+        "relationships": {
+            "Sophia": 50,
+            "Alex": 50,
+            "Jamie": 50
+        },
+        "promises": [],
+        "last_action": null,
+        "daily_change": {},
+        "day_start": {
+            "gpa": 3.0,
+            "money": 300,
+            "energy": 75,
+            "happiness": 65,
+            "unpaid_wages": 0
+        },
+        "good_event_chance": 0.35
+    },
+    "history": [
+        {
+            "game_id": "3ad98a5dba0e40999cd568a8654e8a31",
+            "character_type": "The Lucky Student",
+            "gpa": 4.0,
+            "money": 175,
+            "energy": 100,
+            "happiness": 100,
+            "daily_records": [
+                {
+                    "day": 1,
+                    "gpa": 3.11,
+                    "money": 170,
+                    "energy": 60,
+                    "happiness": 85,
+                    "study_hours": 4,
+                    "events": [
+                        {
+                            "name": "Lucky Day",
+                            "message": "Everything went well today!",
+                            "changes": {
+                                "happiness": 25
+                            },
+                            "tone": "positive"
+                        }
+                    ],
+                    "unpaid_wages": 40,
+                    "wages_paid": 0,
+                    "accounting": 30,
+                    "itm": 0,
+                    "statistics": 0,
+                    "cat": false,
+                    "cat_name": "",
+                    "promises_kept": 0,
+                    "promises_broken": 0,
+                    "friendship": 50.0,
+                    "changes": {
+                        "gpa": 0.11,
+                        "money": -30,
+                        "energy": -20,
+                        "happiness": 5,
+                        "unpaid_wages": 40
+                    }
+                },
+                {
+                    "day": 2,
+                    "gpa": 3.3,
+                    "money": 140,
+                    "energy": 40,
+                    "happiness": 90,
+                    "study_hours": 4,
+                    "events": [
+                        {
+                            "name": "Free Boba",
+                            "message": "Your friend surprised you with boba!",
+                            "changes": {
+                                "happiness": 15
+                            },
+                            "tone": "positive"
+                        }
+                    ],
+                    "unpaid_wages": 80,
+                    "wages_paid": 0,
+                    "accounting": 65,
+                    "itm": 0,
+                    "statistics": 0,
+                    "cat": false,
+                    "cat_name": "",
+                    "promises_kept": 1,
+                    "promises_broken": 0,
+                    "friendship": 55.0,
+                    "changes": {
+                        "gpa": 0.19,
+                        "money": -30,
+                        "energy": -20,
+                        "happiness": 5,
+                        "unpaid_wages": 40
+                    }
+                },
+                {
+                    "day": 3,
+                    "gpa": 3.31,
+                    "money": 200,
+                    "energy": 20,
+                    "happiness": 92,
+                    "study_hours": 4,
+                    "events": [
+                        {
+                            "name": "Scholarship",
+                            "message": "You received a scholarship!",
+                            "changes": {
+                                "money": 100
+                            },
+                            "tone": "positive"
+                        },
+                        {
+                            "name": "Lap Nap",
+                            "message": "Orange fell asleep on your lap while you studied.",
+                            "changes": {
+                                "happiness": 10
+                            },
+                            "tone": "positive"
+                        }
+                    ],
+                    "unpaid_wages": 120,
+                    "wages_paid": 0,
+                    "accounting": 95,
+                    "itm": 0,
+                    "statistics": 0,
+                    "cat": true,
+                    "cat_name": "Orange",
+                    "promises_kept": 1,
+                    "promises_broken": 0,
+                    "friendship": 55.0,
+                    "changes": {
+                        "gpa": 0.01,
+                        "money": 60,
+                        "energy": -20,
+                        "happiness": 2,
+                        "unpaid_wages": 40
+                    }
+                },
+                {
+                    "day": 4,
+                    "gpa": 3.5,
+                    "money": 280,
+                    "energy": 50,
+                    "happiness": 99,
+                    "study_hours": 4,
+                    "events": [
+                        {
+                            "name": "Helpful Classmate",
+                            "message": "A classmate shared excellent review notes.",
+                            "changes": {
+                                "gpa": 0.08,
+                                "happiness": 5
+                            },
+                            "tone": "positive"
+                        }
+                    ],
+                    "unpaid_wages": 0,
+                    "wages_paid": 120,
+                    "accounting": 100,
+                    "itm": 0,
+                    "statistics": 0,
+                    "cat": true,
+                    "cat_name": "Orange",
+                    "promises_kept": 1,
+                    "promises_broken": 0,
+                    "friendship": 55.0,
+                    "changes": {
+                        "gpa": 0.19,
+                        "money": 80,
+                        "energy": 30,
+                        "happiness": 7,
+                        "unpaid_wages": -120
+                    }
+                },
+                {
+                    "day": 5,
+                    "gpa": 3.68,
+                    "money": 240,
+                    "energy": 40,
+                    "happiness": 96,
+                    "study_hours": 2,
+                    "events": [
+                        {
+                            "name": "Extra Credit",
+                            "message": "Your professor awarded extra credit!",
+                            "changes": {
+                                "gpa": 0.15
+                            },
+                            "tone": "positive"
+                        }
+                    ],
+                    "unpaid_wages": 0,
+                    "wages_paid": 0,
+                    "accounting": 100,
+                    "itm": 15,
+                    "statistics": 0,
+                    "cat": true,
+                    "cat_name": "Orange",
+                    "promises_kept": 1,
+                    "promises_broken": 0,
+                    "friendship": 53.3,
+                    "changes": {
+                        "gpa": 0.18,
+                        "money": -40,
+                        "energy": -10,
+                        "happiness": -3,
+                        "unpaid_wages": 0
+                    }
+                },
+                {
+                    "day": 6,
+                    "gpa": 3.69,
+                    "money": 200,
+                    "energy": 10,
+                    "happiness": 78,
+                    "study_hours": 4,
+                    "events": [
+                        {
+                            "name": "Assignment Deadline",
+                            "message": "An assignment is due sooner than expected.",
+                            "changes": {
+                                "energy": -10,
+                                "happiness": -10
+                            },
+                            "tone": "negative"
+                        }
+                    ],
+                    "unpaid_wages": 40,
+                    "wages_paid": 0,
+                    "accounting": 100,
+                    "itm": 45,
+                    "statistics": 0,
+                    "cat": true,
+                    "cat_name": "Orange",
+                    "promises_kept": 1,
+                    "promises_broken": 0,
+                    "friendship": 53.3,
+                    "changes": {
+                        "gpa": 0.01,
+                        "money": -40,
+                        "energy": -30,
+                        "happiness": -18,
+                        "unpaid_wages": 40
+                    }
+                },
+                {
+                    "day": 7,
+                    "gpa": 3.82,
+                    "money": 200,
+                    "energy": 20,
+                    "happiness": 72,
+                    "study_hours": 4,
+                    "events": [
+                        {
+                            "name": "Rainy Campus",
+                            "message": "You forgot your umbrella on a rainy day.",
+                            "changes": {
+                                "happiness": -8,
+                                "energy": -5
+                            },
+                            "tone": "negative"
+                        },
+                        {
+                            "name": "Lap Nap",
+                            "message": "Orange fell asleep on your lap while you studied.",
+                            "changes": {
+                                "happiness": 10
+                            },
+                            "tone": "positive"
+                        }
+                    ],
+                    "unpaid_wages": 0,
+                    "wages_paid": 40,
+                    "accounting": 100,
+                    "itm": 85,
+                    "statistics": 0,
+                    "cat": true,
+                    "cat_name": "Orange",
+                    "promises_kept": 1,
+                    "promises_broken": 0,
+                    "friendship": 53.3,
+                    "changes": {
+                        "gpa": 0.13,
+                        "money": 0,
+                        "energy": 10,
+                        "happiness": -6,
+                        "unpaid_wages": -40
+                    }
+                },
+                {
+                    "day": 8,
+                    "gpa": 3.93,
+                    "money": 195,
+                    "energy": 50,
+                    "happiness": 74,
+                    "study_hours": 4,
+                    "events": [
+                        {
+                            "name": "Unexpected Tip",
+                            "message": "A customer left you a generous tip!",
+                            "changes": {
+                                "money": 35
+                            },
+                            "tone": "positive"
+                        }
+                    ],
+                    "unpaid_wages": 0,
+                    "wages_paid": 0,
+                    "accounting": 100,
+                    "itm": 85,
+                    "statistics": 30,
+                    "cat": true,
+                    "cat_name": "Orange",
+                    "promises_kept": 1,
+                    "promises_broken": 0,
+                    "friendship": 53.3,
+                    "changes": {
+                        "gpa": 0.11,
+                        "money": -5,
+                        "energy": 30,
+                        "happiness": 2,
+                        "unpaid_wages": 0
+                    }
+                },
+                {
+                    "day": 9,
+                    "gpa": 3.7,
+                    "money": 155,
+                    "energy": 30,
+                    "happiness": 66,
+                    "study_hours": 2,
+                    "events": [
+                        {
+                            "name": "Surprise Quiz",
+                            "message": "Your professor announced a surprise quiz.",
+                            "changes": {
+                                "gpa": -0.15
+                            },
+                            "tone": "negative"
+                        }
+                    ],
+                    "unpaid_wages": 80,
+                    "wages_paid": 0,
+                    "accounting": 100,
+                    "itm": 85,
+                    "statistics": 45,
+                    "cat": true,
+                    "cat_name": "Orange",
+                    "promises_kept": 1,
+                    "promises_broken": 0,
+                    "friendship": 53.3,
+                    "changes": {
+                        "gpa": -0.23,
+                        "money": -40,
+                        "energy": -20,
+                        "happiness": -8,
+                        "unpaid_wages": 80
+                    }
+                },
+                {
+                    "day": 10,
+                    "gpa": 3.81,
+                    "money": 115,
+                    "energy": 60,
+                    "happiness": 83,
+                    "study_hours": 2,
+                    "events": [
+                        {
+                            "name": "Helpful Classmate",
+                            "message": "A classmate shared excellent review notes.",
+                            "changes": {
+                                "gpa": 0.08,
+                                "happiness": 5
+                            },
+                            "tone": "positive"
+                        },
+                        {
+                            "name": "Lap Nap",
+                            "message": "Orange fell asleep on your lap while you studied.",
+                            "changes": {
+                                "happiness": 10
+                            },
+                            "tone": "positive"
+                        }
+                    ],
+                    "unpaid_wages": 120,
+                    "wages_paid": 0,
+                    "accounting": 100,
+                    "itm": 85,
+                    "statistics": 60,
+                    "cat": true,
+                    "cat_name": "Orange",
+                    "promises_kept": 1,
+                    "promises_broken": 0,
+                    "friendship": 53.3,
+                    "changes": {
+                        "gpa": 0.11,
+                        "money": -40,
+                        "energy": 30,
+                        "happiness": 17,
+                        "unpaid_wages": 40
+                    }
+                },
+                {
+                    "day": 11,
+                    "gpa": 3.95,
+                    "money": 215,
+                    "energy": 40,
+                    "happiness": 100,
+                    "study_hours": 6,
+                    "events": [
+                        {
+                            "name": "Free Campus Lunch",
+                            "message": "A campus club gave you a free lunch and a gift card.",
+                            "changes": {
+                                "money": 20,
+                                "happiness": 5
+                            },
+                            "tone": "positive"
+                        },
+                        {
+                            "name": "Viral Cat Photo",
+                            "message": "Everyone loved your photo of Orange!",
+                            "changes": {
+                                "happiness": 0
+                            },
+                            "tone": "positive"
+                        }
+                    ],
+                    "unpaid_wages": 0,
+                    "wages_paid": 120,
+                    "accounting": 100,
+                    "itm": 85,
+                    "statistics": 95,
+                    "cat": true,
+                    "cat_name": "Orange",
+                    "promises_kept": 3,
+                    "promises_broken": 0,
+                    "friendship": 63.3,
+                    "changes": {
+                        "gpa": 0.14,
+                        "money": 100,
+                        "energy": -20,
+                        "happiness": 17,
+                        "unpaid_wages": -120
+                    }
+                },
+                {
+                    "day": 12,
+                    "gpa": 3.95,
+                    "money": 275,
+                    "energy": 70,
+                    "happiness": 100,
+                    "study_hours": 4,
+                    "events": [
+                        {
+                            "name": "Quiet Campus Day",
+                            "message": "Nothing unusual happened today.",
+                            "changes": {},
+                            "tone": "neutral"
+                        },
+                        {
+                            "name": "Academic Award",
+                            "message": "Your excellent GPA earned you a reward!",
+                            "changes": {
+                                "money": 100
+                            },
+                            "tone": "positive"
+                        }
+                    ],
+                    "unpaid_wages": 0,
+                    "wages_paid": 0,
+                    "accounting": 100,
+                    "itm": 85,
+                    "statistics": 100,
+                    "cat": true,
+                    "cat_name": "Orange",
+                    "promises_kept": 3,
+                    "promises_broken": 0,
+                    "friendship": 63.3,
+                    "changes": {
+                        "gpa": 0.0,
+                        "money": 60,
+                        "energy": 30,
+                        "happiness": 0,
+                        "unpaid_wages": 0
+                    }
+                },
+                {
+                    "day": 13,
+                    "gpa": 4.0,
+                    "money": 215,
+                    "energy": 100,
+                    "happiness": 100,
+                    "study_hours": 4,
+                    "events": [
+                        {
+                            "name": "Extra Credit",
+                            "message": "Your professor awarded extra credit!",
+                            "changes": {
+                                "gpa": 0.05
+                            },
+                            "tone": "positive"
+                        },
+                        {
+                            "name": "Vet Checkup",
+                            "message": "Orange needed a routine vet checkup.",
+                            "changes": {
+                                "money": -20
+                            },
+                            "tone": "negative"
+                        }
+                    ],
+                    "unpaid_wages": 0,
+                    "wages_paid": 0,
+                    "accounting": 100,
+                    "itm": 100,
+                    "statistics": 100,
+                    "cat": true,
+                    "cat_name": "Orange",
+                    "promises_kept": 4,
+                    "promises_broken": 0,
+                    "friendship": 68.3,
+                    "changes": {
+                        "gpa": 0.05,
+                        "money": -60,
+                        "energy": 30,
+                        "happiness": 0,
+                        "unpaid_wages": 0
+                    }
+                },
+                {
+                    "day": 14,
+                    "gpa": 4.0,
+                    "money": 175,
+                    "energy": 100,
+                    "happiness": 100,
+                    "study_hours": 0,
+                    "events": [
+                        {
+                            "name": "Helpful Classmate",
+                            "message": "A classmate shared excellent review notes.",
+                            "changes": {
+                                "gpa": 0.0,
+                                "happiness": 0
+                            },
+                            "tone": "positive"
+                        }
+                    ],
+                    "unpaid_wages": 0,
+                    "wages_paid": 0,
+                    "accounting": 100,
+                    "itm": 100,
+                    "statistics": 100,
+                    "cat": true,
+                    "cat_name": "Orange",
+                    "promises_kept": 4,
+                    "promises_broken": 0,
+                    "friendship": 68.3,
+                    "changes": {
+                        "gpa": 0.0,
+                        "money": -40,
+                        "energy": 0,
+                        "happiness": 0,
+                        "unpaid_wages": 0
+                    }
+                }
+            ],
+            "courses": {
+                "accounting": {
+                    "name": "Accounting",
+                    "code": "ACC",
+                    "color": "sage",
+                    "assignment": "Financial statements",
+                    "due_day": 6,
+                    "target": 45,
+                    "exam_day": 14,
+                    "exam_target": 75,
+                    "progress": 100,
+                    "assignment_status": "completed",
+                    "exam_status": "ready"
+                },
+                "itm": {
+                    "name": "ITM",
+                    "code": "ITM",
+                    "color": "rose",
+                    "assignment": "Application prototype",
+                    "due_day": 9,
+                    "target": 60,
+                    "exam_day": 14,
+                    "exam_target": 75,
+                    "progress": 100,
+                    "assignment_status": "completed",
+                    "exam_status": "ready"
+                },
+                "statistics": {
+                    "name": "Statistics",
+                    "code": "STAT",
+                    "color": "gold",
+                    "assignment": "Regression report",
+                    "due_day": 12,
+                    "target": 75,
+                    "exam_day": 14,
+                    "exam_target": 75,
+                    "progress": 100,
+                    "assignment_status": "completed",
+                    "exam_status": "ready"
+                }
+            },
+            "unpaid_wages": 0,
+            "cat": true,
+            "cat_name": "Orange",
+            "cat_days": 12,
+            "relationships": {
+                "Sophia": 75,
+                "Alex": 50,
+                "Jamie": 80
+            },
+            "promises": [
+                {
+                    "id": "0c497cdaf944446c8f3cbc30b77bb27f",
+                    "friend": "Sophia",
+                    "course": "accounting",
+                    "day": 2,
+                    "status": "kept"
+                },
+                {
+                    "id": "a7841ceb221141238c086f2942011e43",
+                    "friend": "Sophia",
+                    "course": "accounting",
+                    "day": 11,
+                    "status": "kept"
+                },
+                {
+                    "id": "89fe18bf5de241c7a51e282ecc7641ac",
+                    "friend": "Jamie",
+                    "course": "statistics",
+                    "day": 11,
+                    "status": "kept"
+                },
+                {
+                    "id": "7ce128265e414c3d8a83c27f0de3a4e0",
+                    "friend": "Jamie",
+                    "course": "statistics",
+                    "day": 13,
+                    "status": "kept"
+                }
+            ],
+            "player_name": "123",
+            "ending": "THE BALANCED STUDENT",
+            "finished_at": "2026-12-13T07:15:04+00:00"
+        }
+    ],
+    "updated_at": "2026-12-13T07:25:19+00:00"
+}

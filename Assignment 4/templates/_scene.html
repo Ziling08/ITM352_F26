@@ -3,5 +3,6 @@
     <img class="scene-student"
          src="{{ url_for('static', filename=characters[game.character.avatar].image) }}"
          alt="{{ game.character_type }}">
+    {% if game.cat %}<div class="scene-pet"><img src="{{ url_for('static', filename='images/cat/orange_cat.png') }}" alt="{{ game.cat_name }}"><span>{{ game.cat_name }}</span></div>{% endif %}
     <div class="scene-name"><strong>{{ game.character.name }}</strong><span>{{ game.character_type }}</span></div>
 </section>

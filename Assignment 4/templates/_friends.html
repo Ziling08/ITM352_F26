@@ -1,0 +1,17 @@
+<section class="panel friends-panel">
+    <div class="section-heading"><h2>Friends &amp; promises</h2></div>
+    {% for friend, score in game.relationships.items() %}
+    <div class="friend-row"><strong>{{ friend }}</strong><span>{{ score }}/100</span><div class="friend-track"><span style="width:{{ score }}%"></span></div></div>
+    {% endfor %}
+    <h3 class="popup-subtitle">Your study plans</h3>
+    {% set pending = game.promises|selectattr('status', 'equalto', 'pending')|list %}
+    {% if not pending %}<p class="muted">No upcoming promises. Look out for invitations!</p>{% endif %}
+    {% for promise in pending %}
+    <article class="promise-card">
+        <strong>{{ promise.friend }} · {{ game.courses[promise.course].name }}</strong>
+        <p>{{ 'Today!' if promise.day == game.day else 'Day ' ~ promise.day }} · 2 hours</p>
+        {% if promise.day == game.day %}<p class="field-help">Use the study button in your planner.</p>{% endif %}
+    </article>
+    {% endfor %}
+    <p class="field-help">Kept: {{ game.promises|selectattr('status','equalto','kept')|list|length }} · Broken: {{ game.promises|selectattr('status','equalto','broken')|list|length }}</p>
+</section>

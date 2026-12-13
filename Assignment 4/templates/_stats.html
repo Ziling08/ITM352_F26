@@ -1,0 +1,22 @@
+<div class="stats-grid">
+    {% for stat, label, threshold, maximum in [('gpa', 'GPA', 2.5, 4), ('money', 'Cash available', game.daily_expense, 500), ('energy', 'Energy', 25, 100), ('happiness', 'Happiness', 30, 100)] %}
+        {% set width = [100, game[stat] / maximum * 100]|min %}
+        {% set latest = game.daily_change.get(stat, 0) if game.recap_pending else game.last_action.changes.get(stat, 0) if game.last_action else 0 %}
+        {% set old_width = [0, [100, (game[stat] - latest) / maximum * 100]|min]|max %}
+        <div class="stat-card{% if game[stat] < threshold %} stat-low{% endif %}">
+            <img src="{{ url_for('static', filename='icons/' ~ stat ~ '.png') }}" alt="" class="stat-icon">
+            <div class="stat-info">
+                <span class="stat-label">{{ label }}</span>
+                <strong>{% if stat == 'gpa' %}{{ '%.2f'|format(game[stat]) }}<small>/4.00</small>{% elif stat == 'money' %}${{ game[stat] }}{% else %}{{ game[stat] }}<small>/100</small>{% endif %}</strong>
+                <div class="stat-track" role="progressbar" aria-label="{{ label }}{% if stat == 'money' %} (display scale $500){% endif %}" aria-valuemin="0" aria-valuemax="{{ maximum }}" aria-valuenow="{{ [game[stat], maximum]|min }}" aria-valuetext="{{ game[stat] }}{% if stat == 'money' %} dollars{% endif %}">
+                    <span class="bar-{{ stat }}" style="--old-width: {{ old_width }}%; --new-width: {{ width }}%; width: {{ width }}%"></span>
+                </div>
+                {% if stat == 'money' %}<span class="bar-caption">$500 display scale</span>{% endif %}
+                {% if today_changes is defined %}
+                    {% set change = today_changes[stat] %}
+                    <span class="stat-delta {{ 'status-good' if change > 0 else 'status-warn' if change < 0 else 'muted' }}">{{ '%+.2f'|format(change) if stat == 'gpa' else ('+' if change > 0 else '-' if change < 0 else '') ~ ('$' if stat == 'money' else '') ~ (change|abs|int) }} today</span>
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+</div>
