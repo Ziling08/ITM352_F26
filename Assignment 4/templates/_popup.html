@@ -46,23 +46,53 @@
         {% else %}
             <span class="section-label">New message · Day {{ game.day }}</span>
             <h2 id="popup-title">{{ game.encounter.friend }} wants to study!</h2>
-            <div class="friend-message">“Hey {{ game.character.name }}! Want to study {{ game.courses[game.encounter.course].name }} together today?”</div>
-            <p class="field-help">Friendship: {{ game.relationships[game.encounter.friend] }}/100. Meeting takes 2 hours; keep your promise for +15 friendship, +5 bonus course progress and +10 happiness on top of normal study effects. Declining costs 5 friendship; missing an agreed meeting costs 20 friendship and 10 happiness.</p>
-            <form action="{{ url_for('encounter_response') }}" method="post" class="popup-buttons">
-                {% include "_game_fields.html" %}
-                <button class="button button-primary" name="choice" value="accept" autofocus>Accept today</button>
-                <button class="button button-secondary" name="choice" value="decline">Decline</button>
-            </form>
-            {% if game.day < 14 %}
-            <form action="{{ url_for('encounter_response') }}" method="post" class="negotiate-form">
-                {% include "_game_fields.html" %}
-                <label for="proposed_day">Busy today? Suggest another day.</label>
-                <select id="proposed_day" name="proposed_day">
-                    {% for day in range(game.day + 1, [15, game.day + 4]|min) %}<option value="{{ day }}">Day {{ day }}</option>{% endfor %}
-                </select>
-                <button class="button button-secondary button-full" name="choice" value="negotiate">Negotiate &amp; promise</button>
-            </form>
+            <div class="friend-message">{{ game.encounter.dialogue|default("Hey! Want to study together today?") }}</div>
+            {% if game.encounter.get("decision") %}
+                <p class="notice notice-error">{{ game.encounter.decision }}</p>
             {% endif %}
+            <p class="field-help">Friendship: {{ game.relationships[game.encounter.friend] }}/100. Meeting takes 2 hours; keep your promise for +15 friendship, +5 bonus course progress and +10 happiness on top of normal study effects. Declining costs 5 friendship; missing an agreed meeting costs 20 friendship and 10 happiness.</p>
+            <p class="field-help">Good friends (60+) may help you each day. Close friends (80+) help more often.</p>
+          <form action="{{ url_for('encounter_response') }}" method="post" class="negotiate-form">
+    {% include "_game_fields.html" %}
+
+            <label for="reason">Message to your friend (optional)</label>
+
+            <input id="reason" name="reason" maxlength="200"
+                    placeholder="I'm a little tired today...">
+
+                <p class="field-help">
+                    If AI is enabled, this message and game context are sent to OpenRouter.
+                    Please don't include personal information.
+                </p>
+
+                <button class="button button-primary button-full"
+                        type="submit" name="choice" value="accept" autofocus>
+                    Accept today
+                </button>
+
+                <button class="button button-secondary button-full"
+                        type="submit" name="choice" value="decline"
+                        style="margin-top: 10px;">
+                    Decline
+                </button>
+
+                {% if game.day < 14 %}
+                    <label for="proposed_day" style="margin-top: 15px;">
+                        Busy today? Suggest another day.
+                    </label>
+
+                    <select id="proposed_day" name="proposed_day">
+                        {% for day in range(game.day + 1, [15, game.day + 4]|min) %}
+                            <option value="{{ day }}">Day {{ day }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <button class="button button-secondary button-full"
+                            type="submit" name="choice" value="negotiate">
+                        Suggest another day
+                    </button>
+                {% endif %}
+         </form>
         {% endif %}
     </section>
 </div>

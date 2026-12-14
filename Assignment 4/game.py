@@ -6,6 +6,7 @@ import json
 import random
 import uuid
 from pathlib import Path
+from npc import npc_reply
 
 # Game settings
 TOTAL_DAYS = 14
@@ -29,7 +30,11 @@ def load_characters():
 CHARACTERS = load_characters()
 
 # Load course data from JSON.
-with open(BASE_DIR / "data" / "courses.json", "r", encoding="utf-8") as file:
+# Support both the old and new course file locations.
+COURSES_FILE = BASE_DIR / "static" / "courses.json"
+if not COURSES_FILE.exists():
+    COURSES_FILE = BASE_DIR / "data" / "courses.json"
+with open(COURSES_FILE, "r", encoding="utf-8") as file:
     COURSE_PROFILES = json.load(file)
 
 # Stat changes for each activity.
@@ -47,11 +52,6 @@ ACTIVITIES = {
     "rest": {
         "energy": 30,
         "happiness": 5
-    },
-    "all_nighter": {
-        "gpa": 0.12,
-        "energy": -35,
-        "happiness": -15
     },
     "socialize": {
         "happiness": 25,
@@ -313,7 +313,7 @@ def perform_activity(game, activity, course_id="accounting"):
         return "Please respond to the popup first."
     if activity not in ACTIVITIES:
         return "Invalid activity."
-    if activity in ["study", "all_nighter"] and course_id not in game["courses"]:
+    if activity == "study" and course_id not in game["courses"]:
         return "Please choose a valid course to study."
     if game["hours"] < 2:
         return "You have no hours left today."
@@ -327,16 +327,16 @@ def perform_activity(game, activity, course_id="accounting"):
     for stat, change in changes.items():
         game[stat] += change
     assignment_message = ""
-    if activity in ["study", "all_nighter"]:
+    if activity == "study":
         game["study_hours"] = game.get("study_hours", 0) + 2
         course = game["courses"][course_id]
-        gain = game["study_gain"] + (10 if activity == "all_nighter" else 0)
+        gain = game["study_gain"]
         course["progress"] = min(100, course["progress"] + gain)
         assignment_message = complete_assignment(game, course)
     game["hours"] -= 2
     check_stats(game)
     game["last_action"] = {"name": activity.replace("_", " ").title(), "changes": stat_changes(game, before), "assignment": assignment_message}
-    if activity in ["study", "all_nighter"]:
+    if activity == "study":
         return f"Studied {course['name']}. Progress: {course['progress']}%. " + assignment_message
     if activity == "work":
         return f"Shift completed. ${changes['unpaid_wages']} added to unpaid wages."
@@ -443,6 +443,10 @@ def add_new_fields(game):
     game.setdefault("cat_name", "Mochi" if game["cat"] else "")
     game.setdefault("relationships", {name: 50 for name in FRIENDS})
     game.setdefault("promises", [])
+    # Save recent NPC conversations separately for each friend.
+    game.setdefault("npc_history", {})
+    for friend in FRIENDS:
+        game["npc_history"].setdefault(friend, [])
     # Keep the friendship and promises when opening an older save.
     if "Mia" in game["relationships"]:
         game["relationships"]["Sophia"] = game["relationships"].pop("Mia")
@@ -451,7 +455,8 @@ def add_new_fields(game):
             promise["friend"] = "Sophia"
     if game["encounter"] and game["encounter"].get("friend") == "Mia":
         game["encounter"]["friend"] = "Sophia"
-    game["activities"].setdefault("all_nighter", ACTIVITIES["all_nighter"].copy())
+    # Remove the old activity from saved games.
+    game["activities"].pop("all_nighter", None)
     game.setdefault("last_action", None)
     game.setdefault("daily_change", {})
     if "day_start" not in game:
@@ -476,6 +481,7 @@ def relationship_change(game, friend, amount):
     game["relationships"][friend] = max(0, min(100, game["relationships"][friend] + amount))
 
 
+# AI helped connect NPC dialogue and negotiation to our friend system.
 # Choose when friends send invitations or the cat appears.
 def make_encounter(game):
     day = game["day"]
@@ -490,11 +496,15 @@ def make_encounter(game):
         available = [friend for friend in FRIENDS if friend not in busy]
         if available:
             friend = random.choice(available)
-            game["encounter"] = {"type": "invite", "friend": friend, "course": FRIENDS[friend]}
+            course = game["courses"][FRIENDS[friend]]
+            dialogue = npc_reply(game, friend, "Invite the player to study today.",
+                                 f"Hey! Want to review {course['name']} together today?")
+            game["encounter"] = {"type": "invite", "friend": friend,
+                                 "course": FRIENDS[friend], "dialogue": dialogue}
 
 
 # Handle cat adoption and study invitations.
-def respond_encounter(game, choice, proposed_day="", cat_name=""):
+def respond_encounter(game, choice, proposed_day="", cat_name="", reason=""):
     encounter = game["encounter"]
     if game["finished"] or game["recap_pending"] or not encounter:
         return False, "There is no invitation to respond to."
@@ -516,7 +526,9 @@ def respond_encounter(game, choice, proposed_day="", cat_name=""):
         friend = encounter["friend"]
         if choice == "decline":
             relationship_change(game, friend, -5)
-            message = friend + " understands, but feels a little disappointed. Friendship -5."
+            reply = npc_reply(game, friend, "The player declined the invitation. Friendship decreased by 5.",
+                              "No worries, maybe another time.", reason)
+            message = f"{friend}: {reply} (Friendship -5.)"
         elif choice in ["accept", "negotiate"]:
             day = game["day"]
             if choice == "negotiate":
@@ -526,11 +538,29 @@ def respond_encounter(game, choice, proposed_day="", cat_name=""):
                     return False, "Choose another day."
                 if not game["day"] < day <= min(TOTAL_DAYS, game["day"] + 3):
                     return False, "Choose one of the next three days."
+            # Friends may say no if the new day is too late.
+            course = game["courses"][encounter["course"]]
+            if choice == "negotiate":
+                rejection = ""
+                if course["assignment_status"] == "pending" and game["day"] <= course["due_day"] < day:
+                    rejection = "That is after our assignment deadline."
+                elif course["exam_status"] == "pending" and game["day"] <= course["exam_day"] < day:
+                    rejection = "That is after our final exam."
+                elif game["relationships"][friend] < 30 and day > game["day"] + 1:
+                    rejection = "I'd rather not wait that long."
+                if rejection:
+                    reply = npc_reply(game, friend, f"Reject Day {day}. {rejection} Ask for another choice.",
+                                      "Sorry, that day won't work for me.", reason)
+                    encounter["dialogue"] = reply
+                    encounter["decision"] = rejection + " No promise was made. Choose another day, accept today, or decline."
+                    return True, encounter["decision"]
             if sum(p["day"] == day and p["status"] == "pending" for p in game["promises"]) >= 4:
                 return False, "That day is already full. Choose another day."
             game["promises"].append({"id": uuid.uuid4().hex, "friend": friend,
                                      "course": encounter["course"], "day": day, "status": "pending"})
-            message = f"{friend} agreed to study on Day {day}. Remember your promise!"
+            reply = npc_reply(game, friend, f"Agree to study on Day {day}.",
+                              f"Sounds good! See you on Day {day}.", reason)
+            message = f"{friend}: {reply} Promise saved for Day {day}."
         else:
             return False, "Please accept, decline, or negotiate."
     game["encounter"] = None
@@ -556,7 +586,9 @@ def attend_promise(game, promise_id):
             relationship_change(game, promise["friend"], 15)
             promise["status"] = "kept"
             game["last_action"] = {"name": "Study with " + promise["friend"], "changes": stat_changes(game, before), "assignment": assignment_message}
-            return True, f"Promise kept! Studied {course['name']} with {promise['friend']}. Friendship +15, bonus course progress +5. " + assignment_message
+            reply = npc_reply(game, promise["friend"], "The player kept the study promise. Thank them.",
+                              "Thanks for showing up! That was really helpful.")
+            return True, f"Promise kept! {promise['friend']}: {reply} Friendship +15, bonus course progress +5. " + assignment_message
     return False, "This study session is not available today."
 
 
@@ -568,7 +600,9 @@ def check_promises(game):
             promise["status"] = "broken"
             relationship_change(game, promise["friend"], -20)
             game["happiness"] -= 10
-            messages.append(f"You missed your study session with {promise['friend']}. Friendship -20, happiness -10.")
+            reply = npc_reply(game, promise["friend"], "The player missed the promised study session. Express disappointment.",
+                              "I waited for you. I hope we can study together next time.")
+            messages.append(f"You missed your study session. {promise['friend']}: {reply} Friendship -20, happiness -10.")
     return messages
 
 
@@ -585,6 +619,49 @@ def care_for_cat(game):
     return f"{game['cat_name']} kept you company! Cat care -$10, happiness +12 before limits."
 
 
+# AI helped add friend rewards and connect them to the daily report.
+def friend_bonus(game):
+    # Each friend gets a chance to help, but only one can help per day.
+    friends = list(FRIENDS)
+    random.shuffle(friends)
+    for friend in friends:
+        score = game["relationships"][friend]
+        if score >= 80:
+            chance = 0.40
+        elif score >= 60:
+            chance = 0.20
+        else:
+            continue
+        if random.random() >= chance:
+            continue
+
+        course = game["courses"][FRIENDS[friend]]
+        before = stat_snapshot(game)
+        old_progress = course["progress"]
+        course["progress"] = min(100, old_progress + 10)
+        progress = course["progress"] - old_progress
+        if friend == "Sophia":
+            game["gpa"] += 0.05
+            fallback = "I made some review notes for you. Hope they help!"
+        elif friend == "Alex":
+            game["energy"] += 10
+            fallback = "I figured out that coding problem. Let me help you out!"
+        else:
+            game["happiness"] += 15
+            fallback = "You look stressed. I brought you some boba and review notes!"
+        check_stats(game)
+        assignment = complete_assignment(game, course)
+        reply = npc_reply(game, friend, f"Help the player with {course['name']}. " + fallback, fallback)
+        message = f"{reply} {course['name']} progress +{progress}%."
+        if assignment:
+            message += " " + assignment
+        changes = stat_changes(game, before)
+        return {"name": friend + " helped you", "message": message,
+                "changes": {stat: value for stat, value in changes.items() if value != 0},
+                "tone": "positive"}
+    return None
+
+
 # Finish the current day.
 def next_day(game):
     if game["finished"]:
@@ -597,7 +674,7 @@ def next_day(game):
     wages_paid = pay_wages(game)
     if wages_paid:
         messages.append(f"Payday! ${wages_paid} transferred to your cash.")
-    # Lower GPA if energy is too low.
+    # Daily academic pressure.
     game["gpa"] -= 0.05
     messages.append("Daily academic pressure: GPA -0.05.")
     # No studying penalty
@@ -636,8 +713,10 @@ def next_day(game):
         messages.append(
             "Stress affected your GPA."
         )
-    messages.extend(check_deadlines(game))
     messages.extend(check_promises(game))
+    check_stats(game)
+    help_event = friend_bonus(game)
+    messages.extend(check_deadlines(game))
     check_stats(game)
     cat_message = care_for_cat(game)
     if cat_message:
@@ -645,6 +724,8 @@ def next_day(game):
     check_stats(game)
     # Pick the random events for today.
     random_event(game)
+    if help_event:
+        game["events"].append(help_event)
     # Overnight recovery
     game["energy"] += 10
     check_stats(game)
@@ -761,6 +842,13 @@ def validate_game(game):
                 raise ValueError("Invalid encounter")
             if encounter["type"] == "invite" and FRIENDS[encounter["friend"]] != encounter["course"]:
                 raise ValueError("Invalid study invitation")
+        for friend in FRIENDS:
+            history = game["npc_history"][friend]
+            if not isinstance(history, list) or len(history) > 3:
+                raise ValueError("Invalid NPC history")
+            for item in history:
+                if not isinstance(item["outcome"], str) or not isinstance(item["reply"], str):
+                    raise ValueError("Invalid NPC message")
         if not isinstance(game["promises"], list):
             raise ValueError("Invalid promises")
         if set(game["relationships"]) != set(FRIENDS):

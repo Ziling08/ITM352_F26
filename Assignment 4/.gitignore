@@ -1,0 +1,6 @@
+.env
+__pycache__/
+*.pyc
+saves/
+users.json
+.DS_Store

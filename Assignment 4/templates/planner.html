@@ -50,7 +50,7 @@
                 <div class="hours-track">
                     <span style="width: {{ game.hours / 8 * 100 }}%"></span>
                 </div>
-                <!-- Course selection affects Study and All-nighter. -->
+                <!-- Course selection affects Study. -->
                 <form action="{{ url_for('activity') }}" method="post">
                     {% include "_game_fields.html" %}
                     <div class="study-focus">
@@ -70,11 +70,11 @@
                                     name="activity"
                                     value="{{ activity }}"
                                     {% if game.hours < 2 or game.energy + changes.get('energy', 0) < 0 or game.money + changes.get('money', 0) < 0 %}disabled{% endif %}>
-                                <img src="{{ url_for('static', filename='icons/' ~ ('study' if activity == 'all_nighter' else activity) ~ '.png') }}"
+                                <img src="{{ url_for('static', filename='icons/' ~ activity ~ '.png') }}"
                                      alt="">
-                                <strong>{{ "All-nighter" if activity == "all_nighter" else activity|capitalize }}</strong>
-                                <span class="activity-benefit">{% if activity == "study" %}+{{ game.study_gain }}% course progress{% elif activity == "all_nighter" %}+{{ game.study_gain + 10 }}% course progress{% elif activity == "work" %}+${{ changes.unpaid_wages }} unpaid wages{% elif activity == "rest" %}+{{ changes.energy }} energy{% else %}+{{ changes.happiness }} happiness{% endif %}</span>
-                                <span class="activity-cost">{% if activity == "study" %}+{{ '%.2f'|format(changes.gpa) }} GPA · {{ changes.energy }} energy{% elif activity == "all_nighter" %}+0.12 GPA · −35 energy · −15 happiness{% elif activity == "work" %}{{ changes.energy }} energy · {{ changes.happiness }} happiness{% elif activity == "rest" %}+{{ changes.happiness }} happiness{% else %}−${{ changes.money|abs }} cash · {{ changes.energy }} energy{% endif %}</span>
+                                <strong>{{ activity|capitalize }}</strong>
+                                <span class="activity-benefit">{% if activity == "study" %}+{{ game.study_gain }}% course progress{% elif activity == "work" %}+${{ changes.unpaid_wages }} unpaid wages{% elif activity == "rest" %}+{{ changes.energy }} energy{% else %}+{{ changes.happiness }} happiness{% endif %}</span>
+                                <span class="activity-cost">{% if activity == "study" %}+{{ '%.2f'|format(changes.gpa) }} GPA · {{ changes.energy }} energy{% elif activity == "work" %}{{ changes.energy }} energy · {{ changes.happiness }} happiness{% elif activity == "rest" %}+{{ changes.happiness }} happiness{% else %}−${{ changes.money|abs }} cash · {{ changes.energy }} energy{% endif %}</span>
                             </button>
                         {% endfor %}
                     </div>
@@ -92,7 +92,7 @@
                     <div>
                         <h3>Money &amp; courses</h3>
                         <p>Wages become cash when you end days 4, 7, 11, and 14, before the ${{ game.daily_expense }} daily expense. An unpaid expense shortfall is cleared and costs 15 happiness.</p>
-                        <p>Assignments reward +0.08 GPA immediately when their target is met, or cost 0.10 if missed. All-nighter uses 2 hours, costs 35 energy and 15 happiness, and gives +0.12 GPA and 10 extra course-progress points. Each final needs 75% course progress on day 14: +0.10 GPA if prepared, or −0.20 if not.</p>
+                        <p>Assignments reward +0.08 GPA immediately when their target is met, or cost 0.10 if missed. Each final needs 75% course progress on day 14: +0.10 GPA if prepared, or −0.20 if not.</p>
                     </div>
                 </div>
                 <p class="field-help">A general random event occurs every day. Good event chance: {{ (game.good_event_chance * 100)|int }}%. Low stats can add risks; high GPA can add rewards.</p>

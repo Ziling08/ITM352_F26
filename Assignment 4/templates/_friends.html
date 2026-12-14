@@ -1,17 +1,58 @@
 <section class="panel friends-panel">
-    <div class="section-heading"><h2>Friends &amp; promises</h2></div>
+    <div class="section-heading">
+        <h2>Friends &amp; promises</h2>
+    </div>
+
     {% for friend, score in game.relationships.items() %}
-    <div class="friend-row"><strong>{{ friend }}</strong><span>{{ score }}/100</span><div class="friend-track"><span style="width:{{ score }}%"></span></div></div>
+        <div class="friend-row">
+            <strong>{{ friend }}</strong>
+            <span>{{ score }}/100</span>
+
+            <progress class="friend-track"
+                      value="{{ score }}"
+                      max="100"
+                      style="width: 100%; accent-color: #7e9d70;"
+                      aria-label="Friendship with {{ friend }}">
+            </progress>
+        </div>
     {% endfor %}
+
+    <p class="field-help">
+        Good friends (60+) may help you during finals.
+        Close friends (80+) help more often.
+    </p>
+
     <h3 class="popup-subtitle">Your study plans</h3>
+
     {% set pending = game.promises|selectattr('status', 'equalto', 'pending')|list %}
-    {% if not pending %}<p class="muted">No upcoming promises. Look out for invitations!</p>{% endif %}
+
+    {% if not pending %}
+        <p class="muted">
+            No upcoming promises. Look out for invitations!
+        </p>
+    {% endif %}
+
     {% for promise in pending %}
-    <article class="promise-card">
-        <strong>{{ promise.friend }} · {{ game.courses[promise.course].name }}</strong>
-        <p>{{ 'Today!' if promise.day == game.day else 'Day ' ~ promise.day }} · 2 hours</p>
-        {% if promise.day == game.day %}<p class="field-help">Use the study button in your planner.</p>{% endif %}
-    </article>
+        <article class="promise-card">
+            <strong>
+                {{ promise.friend }} · {{ game.courses[promise.course].name }}
+            </strong>
+
+            <p>
+                {{ 'Today!' if promise.day == game.day else 'Day ' ~ promise.day }} · 2 hours
+            </p>
+
+            {% if promise.day == game.day %}
+                <p class="field-help">
+                    Use the study button in your planner.
+                </p>
+            {% endif %}
+        </article>
     {% endfor %}
-    <p class="field-help">Kept: {{ game.promises|selectattr('status','equalto','kept')|list|length }} · Broken: {{ game.promises|selectattr('status','equalto','broken')|list|length }}</p>
+
+    <p class="field-help">
+        Kept: {{ game.promises|selectattr('status','equalto','kept')|list|length }}
+        ·
+        Broken: {{ game.promises|selectattr('status','equalto','broken')|list|length }}
+    </p>
 </section>

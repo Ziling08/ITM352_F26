@@ -1,4 +1,3 @@
-
 import csv
 import io
 import os
@@ -302,7 +301,11 @@ def encounter_response():
         game = record["game"]
         if not current_form(game):
             return show_message("This choice is out of date.", game_destination(game))
-        success, message = respond_encounter(game, request.form.get("choice", ""), request.form.get("proposed_day", ""), request.form.get("cat_name", ""))
+        # AI helped pass the player's optional reason to the NPC.
+        success, message = respond_encounter(game, request.form.get("choice", ""),
+                                             request.form.get("proposed_day", ""),
+                                             request.form.get("cat_name", ""),
+                                             request.form.get("reason", "").strip()[:200])
         if success:
             game["revision"] += 1
             storage.save_player(session["username"], record)
