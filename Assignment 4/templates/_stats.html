@@ -9,7 +9,7 @@
                 <span class="stat-label">{{ label }}</span>
                 <strong>{% if stat == 'gpa' %}{{ '%.2f'|format(game[stat]) }}<small>/4.00</small>{% elif stat == 'money' %}${{ game[stat] }}{% else %}{{ game[stat] }}<small>/100</small>{% endif %}</strong>
                 <div class="stat-track" role="progressbar" aria-label="{{ label }}{% if stat == 'money' %} (display scale $500){% endif %}" aria-valuemin="0" aria-valuemax="{{ maximum }}" aria-valuenow="{{ [game[stat], maximum]|min }}" aria-valuetext="{{ game[stat] }}{% if stat == 'money' %} dollars{% endif %}">
-                    <span class="bar-{{ stat }}" style="--old-width: {{ old_width }}%; --new-width: {{ width }}%; width: {{ width }}%"></span>
+                    <span class="bar-{{ stat }}" style="width: {{ width }}%"></span>
                 </div>
                 {% if stat == 'money' %}<span class="bar-caption">$500 display scale</span>{% endif %}
                 {% if today_changes is defined %}
@@ -20,3 +20,5 @@
         </div>
     {% endfor %}
 </div>
+{# AI assistance: ChatGPT helped with dynamic stat bars
+and visual feedback. #}

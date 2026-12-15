@@ -55,7 +55,7 @@ def make_chart(game):
         finally:
             plt.close()
 
-
+# AI assistance: ChatGPT helped add a backup SVG chart when Matplotlib fails.
 def make_backup_chart(game):
     # SVG uses only Python strings, so no extra library is needed.
     parts = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 660" font-family="Arial, sans-serif" fill="#263e35">',

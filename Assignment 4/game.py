@@ -147,6 +147,10 @@ CAT_EVENTS = [
     {"name": "Viral Cat Photo", "message": "Everyone loved your photo of {cat}!", "changes": {"happiness": 15}},
 ]
 
+# ----------------------------------------------------------------------
+# Character profiles and game setup
+# ----------------------------------------------------------------------
+
 # Get the activity values for the selected character.
 def get_activities(avatar):
     """Copy base activities and apply the selected character's JSON overrides."""
@@ -476,6 +480,11 @@ def stat_snapshot(game):
 def stat_changes(game, before):
     return {stat: round(game[stat] - before[stat], 2) for stat in STAT_NAMES}
 
+
+# ----------------------------------------------------------------------
+# Friends, invitations and promise states
+# ----------------------------------------------------------------------
+
 # Keep friendship scores between 0 and 100.
 def relationship_change(game, friend, amount):
     game["relationships"][friend] = max(0, min(100, game["relationships"][friend] + amount))
@@ -502,7 +511,7 @@ def make_encounter(game):
             game["encounter"] = {"type": "invite", "friend": friend,
                                  "course": FRIENDS[friend], "dialogue": dialogue}
 
-
+# AI assistance: ChatGPT helped apply FSM rules to negotiation and prevent invalid promises.
 # Handle cat adoption and study invitations.
 def respond_encounter(game, choice, proposed_day="", cat_name="", reason=""):
     encounter = game["encounter"]
@@ -591,7 +600,7 @@ def attend_promise(game, promise_id):
             return True, f"Promise kept! {promise['friend']}: {reply} Friendship +15, bonus course progress +5. " + assignment_message
     return False, "This study session is not available today."
 
-
+# AI assistance: ChatGPT helped implement the pending-to-broken transition and friendship penalties.
 # Check for missed study sessions.
 def check_promises(game):
     messages = []
@@ -606,20 +615,6 @@ def check_promises(game):
     return messages
 
 
-# Pay for cat care and increase happiness each day.
-def care_for_cat(game):
-    if not game["cat"]:
-        return ""
-    cost = min(CAT_COST, game["money"])
-    game["money"] -= cost
-    game["happiness"] += CAT_HAPPINESS
-    game["cat_days"] += 1
-    if cost < CAT_COST:
-        return f"{game['cat_name']} kept you company! You paid ${cost} of the $10 care cost; happiness +12 before limits."
-    return f"{game['cat_name']} kept you company! Cat care -$10, happiness +12 before limits."
-
-
-# AI helped add friend rewards and connect them to the daily report.
 def friend_bonus(game):
     # Each friend gets a chance to help, but only one can help per day.
     friends = list(FRIENDS)
@@ -661,6 +656,24 @@ def friend_bonus(game):
                 "tone": "positive"}
     return None
 
+# ----------------------------------------------------------------------
+# Cat care
+# ----------------------------------------------------------------------
+
+# Pay for cat care and increase happiness each day.
+def care_for_cat(game):
+    if not game["cat"]:
+        return ""
+    cost = min(CAT_COST, game["money"])
+    game["money"] -= cost
+    game["happiness"] += CAT_HAPPINESS
+    game["cat_days"] += 1
+    if cost < CAT_COST:
+        return f"{game['cat_name']} kept you company! You paid ${cost} of the $10 care cost; happiness +12 before limits."
+    return f"{game['cat_name']} kept you company! Cat care -$10, happiness +12 before limits."
+# ----------------------------------------------------------------------
+# Daily settlement and progress records
+# ----------------------------------------------------------------------
 
 # Finish the current day.
 def next_day(game):
@@ -869,6 +882,12 @@ def validate_game(game):
                     raise ValueError("Invalid activity change")
     except (KeyError, TypeError, ValueError, AttributeError) as error:
         raise OSError("Invalid game save: " + str(error)) from error
+
+
+
+# ----------------------------------------------------------------------
+# Endings and achievements
+# ----------------------------------------------------------------------
 
 # Choose the ending based on the final stats.
 def get_ending(game):

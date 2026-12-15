@@ -1,5 +1,6 @@
-"""Read and save accounts and game progress in JSON files."""
-
+# Final Week Survival | ITM 352 F26 Assignment 4
+# Ziyan He and Ziling He
+# Read and save accounts and game progress in JSON files.
 import json
 import os
 import tempfile
@@ -13,6 +14,7 @@ DATA_DIR = BASE_DIR / "data"
 SAVE_DIR = BASE_DIR / "saves"
 
 # Only one request should update a save file at a time.
+# AI assistance: ChatGPT suggested using a file lock to protect saved data.
 FILE_LOCK = Lock()
 
 # Get the current time in UTC so we can save it in JSON.
@@ -29,7 +31,7 @@ def read_json(path, default):
     except (json.JSONDecodeError, UnicodeDecodeError) as error:
         raise OSError("The JSON file could not be read.") from error
 
-
+# AI assistance: ChatGPT helped use temporary files and os.replace() to reduce the risk of damaged saves.
 def write_json(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     temp_path = None

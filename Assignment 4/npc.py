@@ -1,4 +1,6 @@
-# AI helped adapt our Ex4c OpenRouter exercise for NPC dialogue.
+# Final Week Survival | ITM 352 F26 Assignment 4
+# Ziyan He and Ziling He
+# NPC dialogue using the OpenRouter API.
 import os
 from pathlib import Path
 
@@ -7,7 +9,11 @@ PERSONALITIES = {
     "Alex": "Relaxed, funny, and flexible.",
     "Jamie": "Friendly, supportive, and sensitive."
 }
+# ----------------------------------------------------------------------
+# NPC dialogue and conversation history
+# ----------------------------------------------------------------------
 
+# AI assistance: ChatGPT helped implementmemory, and error handling.
 # Python decides the outcome. AI only writes what the friend says.
 def npc_reply(game, friend, outcome, fallback, reason=""):
     history = game["npc_history"][friend]

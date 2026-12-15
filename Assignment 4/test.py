@@ -1,4 +1,6 @@
-"""Tests for Final Week Survival (ITM352 Assignment 4)."""
+# Final Week Survival | ITM 352 F26 Assignment 4
+# Ziyan He and Ziling He
+# Automated tests for the game rules, data analysis and charts.
 # AI helped write these tests to check our game rules and data analysis.
 import json
 import random

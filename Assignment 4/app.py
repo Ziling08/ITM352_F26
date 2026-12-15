@@ -1,3 +1,8 @@
+# Final Week Survival | ITM 352 F26 Assignment 4
+# Ziyan He and Ziling He
+# Flask routes and web application.
+
+
 import csv
 import io
 import os
@@ -12,12 +17,20 @@ import storage
 from game import (CHARACTERS, PAYDAYS, get_ending, new_game, next_day, next_payday,
                   perform_activity, upgrade_game, validate_game, respond_encounter, attend_promise, stat_changes, get_bonus_endings, get_achievements)
 
+# ----------------------------------------------------------------------
+# Flask application settings
+# ----------------------------------------------------------------------
+
 # Create the Flask application.
 app = Flask(__name__)
 app.secret_key = secrets.token_hex(32)  
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
 
+
+#----------------------------------------------------------------------
+# Request protection and template setup
+#----------------------------------------------------------------------
 
 @app.before_request
 def prepare_request():
@@ -104,6 +117,10 @@ def game_destination(game):
         return "results"
     return "planner"
 
+# ----------------------------------------------------------------------
+# Home and account routes
+# ----------------------------------------------------------------------
+
 # Show the home page and any saved games.
 @app.route("/")
 def home():
@@ -156,6 +173,9 @@ def logout():
     session.clear()
     return show_message("You have logged out. Your progress is saved.", "home", "success")
 
+# ----------------------------------------------------------------------
+# Character selection and game setup
+# ----------------------------------------------------------------------
 
 @app.route("/start", methods=["POST"])
 def start():
@@ -181,7 +201,7 @@ def start():
                            selected_avatar=avatar, profile=profile, stat_widths=stat_widths,
                            replacing=record["game"] is not None and not record["game"]["finished"])
 
-
+# AI assistance: ChatGPT helped add confirmation and version checks before replacing a save.
 @app.route("/create_character", methods=["POST"])
 def create_character():
     """Validate the selected profile and create a game without deleting history."""
@@ -206,6 +226,10 @@ def create_character():
     session.pop("replace_version", None)
     session.pop("study_focus", None)
     return show_message("Your new game is saved. Choose your first activity!", "planner", "success")
+
+# ----------------------------------------------------------------------
+# Daily planner and activities
+# ----------------------------------------------------------------------
 
 # Show the planner and today's stat changes.
 @app.route("/planner")
@@ -293,6 +317,12 @@ def dismiss_recap():
             storage.save_player(session["username"], record)
     return redirect(url_for(game_destination(game)))
 
+
+# ----------------------------------------------------------------------
+# NPC invitations and study promises
+# ----------------------------------------------------------------------
+
+# AI assistance: ChatGPT helped connect the NPC popup, player message, and date negotiation to game.py.
 # Handle invitations and cat adoption choices.
 @app.route("/encounter", methods=["POST"])
 def encounter_response():
@@ -313,6 +343,7 @@ def encounter_response():
     return redirect(url_for(game_destination(game)))
 
 # Attend the study session with a friend.
+# AI assistance: ChatGPT helped connect the promise ID to the study action and save the result.
 @app.route("/study_together", methods=["POST"])
 def study_together():
     with storage.FILE_LOCK:
@@ -327,6 +358,10 @@ def study_together():
         flash(message, "success" if success else "error")
     return redirect(url_for(game_destination(game)))
 
+# ----------------------------------------------------------------------
+# Saving progress
+# ----------------------------------------------------------------------
+
 # Save the current game.
 @app.route("/save", methods=["POST"])
 def save():
@@ -339,6 +374,11 @@ def save():
         else:
             flash("Open your current game before saving.", "error")
     return redirect(url_for(game_destination(game)))
+
+
+# ----------------------------------------------------------------------
+# Final results, charts and CSV export
+# ----------------------------------------------------------------------
 
 # Show the final results, charts, and achievements.
 @app.route("/results")
@@ -378,7 +418,7 @@ def results():
         highest_gpa=highest_gpa
     )
 
-
+# AI assistance: ChatGPT helped restrict exports to the signed-in player and escape spreadsheet formula prefixes.
 # Export the daily records to CSV.
 @app.route("/export/<game_id>")
 def export_csv(game_id):

@@ -1,3 +1,6 @@
+# Final Week Survival | ITM 352 F26 Assignment 4
+# Ziyan He and Ziling He
+# Automated tests for the NPC and friendship system.
 # AI helped write tests for the new NPC system.
 import json
 import os
